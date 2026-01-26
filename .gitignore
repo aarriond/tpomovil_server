@@ -30,3 +30,15 @@
 *.exe
 *.out
 *.app
+
+# Carpetas enteras
+TPOmovil/.settings/
+TPOmovil/Debug/
+TPOmovil/Release/
+/.metadata/
+/.mcuxpressoide_packages_support/
+
+# Archivos de proyecto
+TPOmovil/.cproject
+TPOmovil/.project
+TPOmovil/Transmision LinkServer Debug.launch
