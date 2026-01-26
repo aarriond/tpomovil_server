@@ -32,10 +32,13 @@
 *.app
 
 # Carpetas enteras
-tpomovil_server/.settings/
-tpomovil_server/Debug/
-tpomovil_server/Release/
+TPOmovil/.settings/
+TPOmovil/Debug/
+TPOmovil/Release/
+/.metadata/
+/.mcuxpressoide_packages_support/
 
 # Archivos de proyecto
-tpomovil_server/.cproject
-tpomovil_server/.project
+TPOmovil/.cproject
+TPOmovil/.project
+TPOmovil/Transmision LinkServer Debug.launch
