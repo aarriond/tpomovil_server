@@ -38,7 +38,7 @@ TPOmovil/Release/
 /.metadata/
 /.mcuxpressoide_packages_support/
 
-# Archivos de proyecto
-TPOmovil/.cproject
-TPOmovil/.project
-TPOmovil/Transmision LinkServer Debug.launch
+# Archivos de proyecto - si se agregan a este gitignore, no se puede compilar el proyecto de forma antiva en el MCUXpresso
+#TPOmovil/.cproject
+#TPOmovil/.project
+#TPOmovil/Transmision LinkServer Debug.launch

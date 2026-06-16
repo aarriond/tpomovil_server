@@ -1,10 +1,15 @@
 /*
  * inicializacion.h
+ *
+ *  Created on: 26 may. 2026
+ *      Author: alesc
  */
 
-#ifndef INICIALIZACION_H_
-#define INICIALIZACION_H_
+#ifndef APLICACION_INICIALIZACION_H_
+#define APLICACION_INICIALIZACION_H_
 
-void inicializacion(void);
+void inicializarInfotronic (void);
 
-#endif /* INICIALIZACION_H_ */
+
+
+#endif /* APLICACION_INICIALIZACION_H_ */
