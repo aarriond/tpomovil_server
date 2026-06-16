@@ -1,12 +1,13 @@
-# info2_2025
+## info2_2026 - LPC845
 
 ## Descripción
 
-TPO - código del proyecto de simulación de un auto. Este repo solo contiene el código del proyecto de MCUXPRESSO. 
+TPO - código del proyecto de simulación de un auto. Este repo solo contiene el código del proyecto de MCUXPRESSO para el LPC845. 
 
-Para el código de la UI: https://github.com/aarriond/tpomovil_ui 
-
-Para el código del umodel y diseños adicionales de hardware: https://github.com/aarriond/tpomovil_fsm
+**Para el código del MCUXPRESSO:** https://github.com/aarriond/tpomovil_server  
+**Para el desarrollo de hardware:** https://github.com/aarriond/tpomovil_cad  
+**Para el código de la UI:** https://github.com/aarriond/tpomovil_ui  
+**Repositorio general:** https://github.com/aarriond/tpomovil_general  
 
 ## Organización del proyecto:
 
