@@ -16,18 +16,18 @@
 #include "main.h"
 // TODO: insert other definitions and declarations here
 
-int main(void) {
+int main( void )
+{
+    // ── Inicialización — NO modificar ────────────────────────────────────
+    inicializacion();
 
-    // TODO: insert code here
-	inicializarInfotronic();
-    // Force the counter to be placed into memory
-    volatile static int i = 0 ;
-    // Enter an infinite loop, just incrementing a counter
-    while(1) {
-        i++ ;
-        // "Dummy" NOP to allow source level single
-        // stepping of tight while() loop
-        __asm volatile ("nop");
+    // ── Loop principal ───────────────────────────────────────────────────
+    while( 1 ) {
+
+        // (implementar la lógica del enunciado)
+
     }
-    return 0 ;
+
+    return 0;
 }
+
