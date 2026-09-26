@@ -36,6 +36,4 @@ void MultiplesTimers::TmrEventosVencidos( void )
 
 MultiplesTimers::~MultiplesTimers()
 {
-
-
 }
