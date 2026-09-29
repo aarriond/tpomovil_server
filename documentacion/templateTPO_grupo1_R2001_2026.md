@@ -190,10 +190,26 @@ El motor está representado por dos bloques:
 
 | Paso | LED 1 (Cilindro 1) | LED 2 (Cilindro 2) | LED 3 (Cilindro 3) | LED 4 (Cilindro 4) | Cilindro en explosión |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0** | **R** | G | B | W | **1** |
-| **1** | B | W | **R** | G | **3** |
-| **2** | G | B | W | **R** | **4** |
-| **3** | W | **R** | G | B | **2** |
+| **0** | **R** | G | W | B | **1** |
+| **1** | G | B | **R** | W | **3** |
+| **2** | B | W | G | **R** | **4** |
+| **3** | W | **R** | B | G | **2** |
+
+##### Codificación binaria de colores y máscaras de bits (Software)
+
+Para el gobierno de la secuencia en el firmware ([`LedCilindros`](../TPOmovil/src/Modulos/LedCilindros/LedCilindros.h)), los estados de conmutación de cada cilindro se representan mediante **máscaras de bits (bitmasks)** binarias de 1 byte y no mediante números de paso (los pasos de la secuencia corresponden únicamente a los índices de fila 0, 1, 2 y 3):
+
+| Color | Tiempo del motor | Canal / Bit | Valor decimal ($2^n$) | Valor binario (`B3 B2 B1 B0`) |
+| :---: | :---: | :---: | :---: | :---: |
+| **Rojo (R)** | Explosión | Bit 0 | **1** | `0 0 0 1` |
+| **Verde (G)** | Escape | Bit 1 | **2** | `0 0 1 0` |
+| **Azul (B)** | Admisión | Bit 2 | **4** | `0 1 0 0` |
+| **Blanco (W)** | Compresión | Bit 3 | **8** | `1 0 0 0` |
+
+> [!NOTE]
+> **Origen del valor 8 y relación de hardware (RGB vs. RGBW):**
+> El número **8** ($2^3$) corresponde a la activación del **Bit 3**, utilizado en la abstracción del módulo `LedCilindros` que asigna 4 salidas digitales independientes por cilindro (RGBW: R, G, B y un canal W dedicado). En caso de utilizar físicamente LEDs RGB estándar de 3 canales de color (como figura en el circuito esquemático), el color blanco no utiliza una línea física propia de valor 8, sino que se genera mediante la síntesis aditiva activando los tres canales en simultáneo:
+> $$\text{Rojo} + \text{Verde} + \text{Azul} = 1 + 2 + 4 = \mathbf{7} \quad (\text{binario } 0111_2)$$
 
 * **Multiplexado:** Los LEDs cátodo común son alimentados desde los 5V (mediante un par transistorizado PNP + NPN) con una base de tiempo fija de **5 ms** para la conmutación entre dígitos, logrando persistencia retiniana sin parpadeo perceptible.
 * **Control de color y velocidad:** Los cátodos se gobiernan a través de transistores NPN vinculados a un temporizador dinámico que oscila entre **3 s** (régimen de ralentí) y **0,2 s** (velocidad máxima). Este temporizador se modula en sincronismo con el potenciómetro y el giro del motor PAP.
@@ -201,11 +217,11 @@ El motor está representado por dos bloques:
 
 ##### Mapeo ADC vs. Velocidad PAP vs. Tiempo de Conmutación
 
-| Cuenta del potenciómetro (ADC) | Velocidad del PAP | Velocidad de conmutación de colores | Porcentaje |
+| Cuenta del potenciómetro (ADC) | Velocidad del PAP | Tiempo de conmutación de colores | Porcentaje del acelerador |
 | :---: | :---: | :---: | :---: |
-| 0 | 15 rpm | 3,0 segundos | 100% |
-| 2000 | 80 rpm | 1,5 segundos | 55% |
-| 4095 | 150 rpm | 0,2 segundos | 0% |
+| 0 | 15 rpm | 3,0 segundos | 0% (Ralentí) |
+| 2000 | 80 rpm | 1,5 segundos | ~50% |
+| 4095 | 150 rpm | 0,2 segundos | 100% (Acelerador a fondo) |
 
 #### Falla de la secuencia:
 * Se simula una falla mecánica o electrónica mediante un pulsador conectado a una **interrupción externa (PINT)**. Ante su detección, se aborta la secuencia y se suspende el funcionamiento del circuito.
