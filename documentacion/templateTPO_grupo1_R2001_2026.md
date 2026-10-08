@@ -94,9 +94,9 @@ Simulación simplificada del funcionamiento de un automóvil. Utilizar el microc
 
 ### 2.1 Objetivos
 
-* Hacer uso de la lectura de pulsos PWM para la medición del tanque de combustible.
+* Hacer uso de la lectura de pulsos de ultrasonido para la medición del tanque de combustible.
 * Hacer uso de las interrupciones para simular fallas externas al interrumpir la secuencia de LEDs.
-* Uso de GPIO y PWM para el funcionamiento de los motores PAP, la secuencia del motor y los pedales de freno y aceleración.
+* Uso de GPIO avanzado, ADC y PWM para el funcionamiento de los motores PAP, la secuencia del motor y los pedales de freno y aceleración.
 * Utilizar el display LCD para mostrar parte de la información que refleja la interfaz gráfica.
 * Uso del protocolo Bluetooth (BT) para comunicación entre el LPC845 y la interfaz gráfica.
 
@@ -159,23 +159,24 @@ Propuesta de distribución del panel de instrumentos (tablero virtual) con vincu
 ### 3.4 Especificaciones del sistema
 
 #### Tanque de combustible:
-* Un recipiente cilíndrico que mide el nivel de líquido utilizando el sensor de ultrasonido **HC-SR04**.
+* Un recipiente que mide el nivel de líquido utilizando el sensor de ultrasonido **HC-SR04**.
 * El nivel se envía a la interfaz gráfica en tiempo real.
 * Mientras el auto esté encendido, cualquier aumento de nivel indica una falla en la medición, ya que se asume que el tanque está sellado. Emitir alerta y apagar el auto al estar detenido.
 * Se establecen 3 niveles principales:
-  * **Lleno:** Alerta por rebasado - el auto no debe arrancar.
+  * **Sobrellenado:** Alerta por rebasado - el auto no debe arrancar.
+  * **Cargado:** Funcionamiento normal del vehículo.
   * **Reserva:** Aviso de poco combustible en la UI hasta reponer nivel. No modifica el estado actual del auto.
   * **Vacío:** Causa el apagado del sistema.
 
 #### Motor:
 El motor está representado por dos bloques:
-1. **Motor PAP:** Controlado mediante el periférico **SCTimer** que gira simulando un acelerador gobernado mediante un mecanismo de pedal (potenciómetro).
+1. **Motor PAP:** Controlado mediante el periférico **CTimer** que gira simulando un acelerador gobernado mediante un mecanismo de pedal (potenciómetro).
    * Se establece una velocidad mínima (**ralentí: 15 rpm**) y una velocidad máxima (**150 rpm**).
-   * La velocidad varía de acuerdo con el valor del potenciómetro que representa al acelerador.
+   * La velocidad varía de acuerdo con el valor del potenciómetro que representa al acelerador - utilización del ADC para realizar esta conversión.
    * Para una representación fidedigna, se aplican los siguientes filtros digitales para mitigar el ruido de conversión:
      * Una media móvil exponencial aplicada al valor obtenido.
      * Una banda muerta (*deadband*) para evitar errores por oscilaciones en los bits menos significativos y otra en cada uno de los extremos del potenciómetro para que marquen exactamente 15 y 150 rpm, evitando el ruido que puede causar la tolerancia mecánica del mismo.
-   * Los cambios de velocidad se ejecutan mediante una rampa de aceleración/desaceleración para asemejarse a la inercia de un motor real.
+   * Los cambios de velocidad se ejecutan mediante una rampa de aceleración/desaceleración para asemejarse a la inercia de un motor real y no generar cambios bruscos en los motores.
    * **Velocidad crucero:** El motor puede configurarse en una velocidad fija mediante una instrucción enviada desde el tablero virtual. Este modo solo opera en el cambio máximo y se desactiva tanto por orden del tablero como ante la detección del accionamiento del pedal de freno.
 
 #### Secuencia de combustión y ciclo de 4 tiempos:
