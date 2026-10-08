@@ -18,9 +18,9 @@
 | **Título del Proyecto** | Simulación electrónica del funcionamiento de un automóvil. |
 | **Ciclo Lectivo** | 2026 |
 | **Curso** | R2001 |
-| **Grupo N°** | 1 (según carátula original: Grupo 2) |
+| **Grupo N°** | 2 |
 | **Profesor** | Giura, Marcelo |
-| **Auxiliares Docente** | Soccodato, Gabriel · Gianmusso, Franco |
+| **Auxiliares Docente** | Soccodato, Gabriel |
 
 #### Integrantes del Grupo
 
@@ -85,7 +85,7 @@ Simulación simplificada del funcionamiento de un automóvil. Utilizar el microc
 * **Motor:** Será representado por un motor paso a paso (PAP) que girará en base a la simulación de un acelerador mediante un mecanismo de pedal.
 * **Transmisión:** Será representada por otro PAP que girará independientemente del motor; la misma dependerá del cambio puesto y del uso del freno y el acelerador, teniendo en cuenta la relación de giro del motor como en un auto real.
 * **Secuencia de combustión dentro del motor:** Representación de cilindros y tiempos mediante LEDs RGB multiplexados (ver anexo y especificaciones).
-* **Display LCD:** Se utilizará para mostrar información de cabina como la velocidad de giro o el cambio actual.
+* **Display LCD:** Se utilizará para mostrar información de cabina.
 * **Interfaz gráfica (GUI):** Simulará un tablero de automóvil con las funciones básicas. La conexión será establecida mediante el protocolo Bluetooth.
 
 ---
