@@ -17,9 +17,10 @@ void DRV8825::moverPasos(uint32_t pasos) {
 
 void DRV8825::atenderInterrupcion(void) {
     if (m_pasosRestantes > 0) {
-        // Genera el flanco ascendente y descendente del paso
         m_stepPin.SetPin();
+        for (volatile int i = 0; i < 1500; i++); // Ancho del pulso y velocidad
         m_stepPin.ClrPin();
+        for (volatile int i = 0; i < 1500; i++); // Pausa entre pasos
 
         m_pasosRestantes--;
     }
