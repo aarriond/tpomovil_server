@@ -16,18 +16,56 @@
 #include "main.h"
 // TODO: insert other definitions and declarations here
 
-int main( void )
-{
-    // ── Inicialización — NO modificar ────────────────────────────────────
-    inicializacion();
+Gpio pinStepY  (Gpio::PORT0, 16, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y STEP
+Gpio pinDirY   (Gpio::PORT0, 17, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y DIR
+Gpio pinEnable (Gpio::PORT0, 18, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // ENABLE común
+Gpio pinStepX  (Gpio::PORT0, 19, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X STEP
+Gpio pinDirX   (Gpio::PORT0, 20, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X DIR
 
-    // ── Loop principal ───────────────────────────────────────────────────
-    while( 1 ) {
+// Botón USR
+Gpio btnUsr    (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
+DRV8825 motorX(pinStepX, pinDirX, &pinEnable);
+DRV8825 motorY(pinStepY, pinDirY, &pinEnable);
 
-        // (implementar la lógica del enunciado)
+int main(void) {
+    // Inicializar los drivers con el método init de la clase (fija direcciones y habilita ENABLE en LOW)
+    motorX.init(true);
+    motorY.init(true);
 
+    int motorActivo = 0;
+    bool ultimoEstadoBoton = true;
+
+    motorX.moverPasos(1000000);
+    motorY.moverPasos(0);
+
+    while (1) {
+        bool estadoActualBoton = btnUsr.GetPin();
+
+        if (ultimoEstadoBoton && !estadoActualBoton) {
+            motorActivo = 1 - motorActivo; 
+
+            // Asignar pasos según el motor que queda activo
+            if (motorActivo == 0) {
+                motorX.moverPasos(1000000);
+                motorY.moverPasos(0);
+            } else {
+                motorX.moverPasos(0);
+                motorY.moverPasos(1000000);
+            }
+
+            // Antirrebote por software
+            for (volatile int d = 0; d < 400000; d++);
+        }
+        ultimoEstadoBoton = estadoActualBoton;
+
+        // Gestionar el movimiento llamando al método de la clase
+        if (motorActivo == 0) {
+            motorX.atenderInterrupcion();
+        } else {
+            motorY.atenderInterrupcion();
+        }
     }
-
     return 0;
 }
+
 

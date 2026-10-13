@@ -24,6 +24,7 @@
 #include "DigitalInputs.h"
 #include "inicializacion.h"
 #include "LedCilindros.h"
-
+#include "CTimer.h"
+#include "DRV8825.h"
 
 #endif /* APLICACION_MAIN_H_ */
