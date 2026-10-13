@@ -24,41 +24,50 @@ Gpio pinDirX   (Gpio::PORT0, 20, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // E
 
 // Botón USR
 Gpio btnUsr    (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
+DRV8825 motorX(pinStepX, pinDirX, &pinEnable);
+DRV8825 motorY(pinStepY, pinDirY, &pinEnable);
 
 int main(void) {
-
-    //fijo dirs
-    pinDirX.SetPin();
-    pinDirY.SetPin();
-    pinEnable.ClrPin();
+    // Inicializar los drivers con el método init de la clase (fija direcciones y habilita ENABLE en LOW)
+    motorX.init(true);
+    motorY.init(true);
 
     int motorActivo = 0;
     bool ultimoEstadoBoton = true;
 
+    // Arrancamos con el motor X con una cantidad grande de pasos para simular marcha continua
+    motorX.moverPasos(1000000);
+    motorY.moverPasos(0);
+
     while (1) {
         bool estadoActualBoton = btnUsr.GetPin();
 
+        // Detección de flanco descendente del botón
         if (ultimoEstadoBoton && !estadoActualBoton) {
-            motorActivo = 1 - motorActivo;
+            motorActivo = 1 - motorActivo; // Alterna entre 0 (X) y 1 (Y)
 
+            // Asignar pasos según el motor que queda activo
+            if (motorActivo == 0) {
+                motorX.moverPasos(1000000);
+                motorY.moverPasos(0);
+            } else {
+                motorX.moverPasos(0);
+                motorY.moverPasos(1000000);
+            }
+
+            // Antirrebote por software
             for (volatile int d = 0; d < 400000; d++);
         }
         ultimoEstadoBoton = estadoActualBoton;
 
+        // Gestionar el movimiento llamando al método de la clase
         if (motorActivo == 0) {
-            pinStepX.SetPin();
-            for (volatile int i = 0; i < 2500; i++);
-            pinStepX.ClrPin();
-            for (volatile int i = 0; i < 2500; i++);
+            motorX.atenderInterrupcion();
         } else {
-            pinStepY.SetPin();
-            for (volatile int i = 0; i < 2500; i++);
-            pinStepY.ClrPin();
-            for (volatile int i = 0; i < 2500; i++);
+            motorY.atenderInterrupcion();
         }
     }
     return 0;
 }
-
 
 
