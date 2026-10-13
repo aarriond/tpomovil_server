@@ -7,7 +7,7 @@ flowchart LR
         direction TB
         Pot_Acel["Potenciometro acelerador<br>ADC"]
         Pot_Freno["Potenciometro freno ADC"]
-        Sw_Falla["Switch falla mecanica"]
+        Sw_Falla["Switch falla mecanica<br>PINT"]
         Btn_Subir["Boton selectora de cambio"]
         Ultra["Ultrasonido HC-SR04"]
     end
@@ -15,10 +15,11 @@ flowchart LR
     subgraph LPC ["LPC845"]
         direction TB
         FSM_Global["FSM global OFF ON FAULT"]
-        FSM_Caja["FSM caja R N 1 2 3"]
+        FSM_Caja["FSM caja R N 1 2 3 4"]
+        FSM_Tanque["FSM tanque de combustible"]
         Ctrl_Vel["Control velocidades y slew - motores"]
         SysTick_LEDs["SysTick"]
-        SCTimer_Mot["SCTimer STEP motores"]
+        CTimer_Mot["CTimer STEP motores"]
         FSM_LEDs["FSM LEDs - motor 4 tiempos"]
     end
 
@@ -44,26 +45,28 @@ flowchart LR
     Sw_Falla ----> FSM_Global
     Btn_Subir ----> FSM_Global
     Btn_Subir ----> FSM_Caja
-    Ultra ----> FSM_Global
-    Ultra ----> BT
+    Ultra ----> FSM_Tanque
 
     %% Conexiones Interfaz de Usuario
     GUI_Power ----> FSM_Global
     BT <----> FSM_Global
     BT <----> FSM_Caja
     BT <----> Ctrl_Vel
+    BT <----> FSM_Tanque
 
     %% Lógica Interna del LPC845
     FSM_Global ----> Ctrl_Vel
     FSM_Global ----> FSM_Caja
+    FSM_Global <----> FSM_Tanque
     FSM_Caja ----> Ctrl_Vel
     Ctrl_Vel ----> SysTick_LEDs
-    Ctrl_Vel ----> SCTimer_Mot
+    Ctrl_Vel ----> CTimer_Mot
     SysTick_LEDs ----> FSM_LEDs
 
     %% LPC845 e Interfaz hacia Actuadores y Display
-    SCTimer_Mot ----> Drv_Motor
-    SCTimer_Mot ----> Drv_Trans
+    CTimer_Mot ----> Drv_Motor
+    CTimer_Mot ----> Drv_Trans
     FSM_LEDs ----> LEDs_RGB
     Ctrl_Vel ----> LCD
     FSM_Caja ----> LCD
+    FSM_Global ----> LCD

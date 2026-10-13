@@ -79,14 +79,15 @@
 
 ## 1. Desarrollo de la idea fuerza
 
-Simulación simplificada del funcionamiento de un automóvil. Utilizar el microcontrolador **LPC845** para simular el encendido y funcionamiento de un auto con motor de combustión. Al ser un modelo simplificado vamos a enfocarnos en los siguientes componentes:
+Simulación simplificada del funcionamiento de un automóvil usando el microcontrolador **LPC845** para simular el encendido, gobierno y funcionamiento integral de un auto con motor de combustión interna. Al ser un modelo simplificado, el sistema se enfoca en los siguientes componentes y subsistemas:
 
-* **Tanque de combustible:** Utilizando un sensor de ultrasonido para medir el líquido de un recipiente y simular las distintas etapas de lleno, reserva y vacío.
-* **Motor:** Será representado por un motor paso a paso (PAP) que girará en base a la simulación de un acelerador mediante un mecanismo de pedal.
-* **Transmisión:** Será representada por otro PAP que girará independientemente del motor; la misma dependerá del cambio puesto y del uso del freno y el acelerador, teniendo en cuenta la relación de giro del motor como en un auto real.
-* **Secuencia de combustión dentro del motor:** Representación de cilindros y tiempos mediante LEDs RGB multiplexados (ver anexo y especificaciones).
-* **Display LCD:** Se utilizará para mostrar información de cabina.
-* **Interfaz gráfica (GUI):** Simulará un tablero de automóvil con las funciones básicas. La conexión será establecida mediante el protocolo Bluetooth.
+* **Tanque de combustible:** Medición del nivel de líquido en un recipiente mediante un sensor de ultrasonido (**HC-SR04**), simulando las etapas de **sobrellenado, cargado, reserva y vacío**, además de detectar fallas por fluctuaciones anómalas con el motor encendido.
+* **Motor:** Representado por un motor paso a paso (PAP) comandado por **CTimer**, cuya velocidad responde al pedal acelerador (analógico vía ADC) con filtros digitales, rampas de inercia y soporte para **velocidad crucero**.
+* **Transmisión:** Representada por un segundo PAP independiente gobernado por una **selectora secuencial de marchas (R — N — 1 — 2 — 3 — 4)** y por el balance dinámico entre acelerador y **pedal de freno**, emulando las relaciones de desmultiplicación reales.
+* **Secuencia de combustión dentro del motor:** Representación visual del ciclo Otto de 4 tiempos y orden de encendido (1-3-4-2) mediante una matriz de 4 LEDs RGB multiplexados temporizados por **SysTick**, sincronizados con el régimen de giro.
+* **Simulación de fallas y seguridad:** Detección de fallas críticas (mecánicas/eléctricas) mediante un pulsador conectado a una **interrupción externa (PINT)** que aborta la secuencia activa y detiene el vehículo.
+* **Display LCD:** Instrumento de cabina encargado de reflejar la velocidad instantánea actual y los códigos/mensajes de fallas operativas del sistema.
+* **Interfaz gráfica (GUI / Tablero virtual):** Tablero de control e instrumentación conectado inalámbricamente vía **Bluetooth (HC-06)**, que permite visualizar tacómetro, velocímetro, nivel de combustible y comandar el encendido global y modo crucero.
 
 ---
 
@@ -94,18 +95,22 @@ Simulación simplificada del funcionamiento de un automóvil. Utilizar el microc
 
 ### 2.1 Objetivos
 
-* Hacer uso de la lectura de pulsos de ultrasonido para la medición del tanque de combustible.
-* Hacer uso de las interrupciones para simular fallas externas al interrumpir la secuencia de LEDs.
-* Uso de GPIO avanzado, ADC y PWM para el funcionamiento de los motores PAP, la secuencia del motor y los pedales de freno y aceleración.
-* Utilizar el display LCD para mostrar parte de la información que refleja la interfaz gráfica.
-* Uso del protocolo Bluetooth (BT) para comunicación entre el LPC845 y la interfaz gráfica.
+* Diseñar e implementar **Máquinas de Estados Finitas (FSMs)** sincronizadas para modelar de forma modular el estado global del vehículo, la transmisión, el tanque de combustible y el ciclo de combustión.
+* Realizar la adquisición y procesamiento de pulsos mediante el sensor de ultrasonido (**HC-SR04**) para la estimación de nivel de líquido en el tanque de combustible y detección de anomalías.
+* Configurar y utilizar el periférico de interrupciones externas (**PINT**) para la detección inmediata de fallas críticas (mecánicas/eléctricas) simuladas mediante pulsador.
+* Gestionar entradas analógicas mediante el conversor **ADC**, implementando algoritmos de filtrado digital (media móvil / EMA) y zonas muertas (*deadbands*) sobre las lecturas de los pedales de aceleración y freno.
+* Generar secuencias de pulsos y temporización precisa mediante **CTimer** y **SysTick** para el gobierno de los actuadores paso a paso (drivers DRV8825) y la multiplexación de la matriz de LEDs RGB de 4 tiempos.
+* Desarrollar una interfaz de comunicación serie asincrónica (**USART**) vinculada al módulo Bluetooth (**HC-06**) para la telemetría bidireccional en tiempo real hacia el tablero virtual.
+* Controlar un display alfanumérico **LCD 1602** como instrumento de cabina para la visualización de velocidad instantánea y códigos de diagnóstico de fallas.
 
 ### 2.2 Diagramas en bloques
 
-* Secuencia LED
-* Tanque de combustible
-* Motor
-* Transmisión
+A fines de estructurar el sistema, el proyecto se divide en cuatro bloques funcionales principales:
+
+* **Tanque de combustible:** Adquisición de nivel mediante ultrasonido HC-SR04, discretización en cuatro estados operativos (sobrellenado, cargado, reserva y vacío) y supervisión contra variaciones de nivel anómalas durante la marcha.
+* **Motor:** Gobernado por la lectura del potenciómetro acelerador (ADC), genera el régimen de giro del motor PAP principal a través del CTimer, aplicando filtros digitales, rampas de inercia y control de velocidad crucero.
+* **Transmisión:** Controla un segundo motor PAP independiente acoplado mediante la selectora secuencial de marchas (R — N — 1 — 2 — 3 — 4), modulando su velocidad de acuerdo con las relaciones de desmultiplicación y el balance entre acelerador y freno.
+* **Secuencia de combustión (Ciclo Otto):** Multiplexación temporal mediante SysTick de 4 LEDs RGB cátodo común, emulando los tiempos de admisión, compresión, explosión y escape de los 4 cilindros con orden de encendido real (1-3-4-2).
 
 ---
 
@@ -161,8 +166,9 @@ Propuesta de distribución del panel de instrumentos (tablero virtual) con vincu
 #### Tanque de combustible:
 * Un recipiente que mide el nivel de líquido utilizando el sensor de ultrasonido **HC-SR04**.
 * El nivel se envía a la interfaz gráfica en tiempo real.
-* Mientras el auto esté encendido, cualquier aumento de nivel indica una falla en la medición, ya que se asume que el tanque está sellado. Emitir alerta y apagar el auto al estar detenido.
-* Se establecen 3 niveles principales:
+* El nivel de líquido se irá drenando del recipiente para reproducir la baja de nivel.
+* Mientras el auto esté encendido, un aumento de nivel indica una falla en la medición, ya que se asume que el tanque está sellado. Emitir alerta y apagar el auto al estar detenido. Se aplican criteros para evitar que el incremento de nivel sea causado por ruido.
+* Se establecen 4 niveles principales:
   * **Sobrellenado:** Alerta por rebasado - el auto no debe arrancar.
   * **Cargado:** Funcionamiento normal del vehículo.
   * **Reserva:** Aviso de poco combustible en la UI hasta reponer nivel. No modifica el estado actual del auto.
@@ -250,10 +256,10 @@ El display alfanumérico LCD refleja la siguiente información:
 * Controladores de motor: Driver bipolar **DRV8825** (2 unidades)
 * Actuadores paso a paso: Motor paso a paso NEMA 17 **17HS2408** (2 unidades)
 * Módulo de comunicación inalámbrica: **HC-06** (Bluetooth UART)
-* Interfaz de potencia / shield: **CNC Shield Arduino** (3/4 ejes)
-* Display alfanumérico: **LCD 1602B** (16x2 caracteres con controlador HD44780 o compatible)
+* Interfaz de potencia / shield: **CNC Shield Arduino**
+* Display alfanumérico: **LCD 1602B**
 * Indicadores ópticos: **LED RGB** de cátodo común (4 unidades)
-* Etapas de conmutación: Transistores NPN (**2N5551**) y PNP (**BC557**), redes resistivas de polarización y limitación.
+* Etapas de conmutación: Transistores NPN (**2N5551**) y PNP (**BC557**) con sus respectivas resistencias para limitación de corriente.
 
 #### Circuito (versión inicial)
 
