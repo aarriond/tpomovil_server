@@ -35,16 +35,14 @@ int main(void) {
     int motorActivo = 0;
     bool ultimoEstadoBoton = true;
 
-    // Arrancamos con el motor X con una cantidad grande de pasos para simular marcha continua
     motorX.moverPasos(1000000);
     motorY.moverPasos(0);
 
     while (1) {
         bool estadoActualBoton = btnUsr.GetPin();
 
-        // Detección de flanco descendente del botón
         if (ultimoEstadoBoton && !estadoActualBoton) {
-            motorActivo = 1 - motorActivo; // Alterna entre 0 (X) y 1 (Y)
+            motorActivo = 1 - motorActivo; 
 
             // Asignar pasos según el motor que queda activo
             if (motorActivo == 0) {
