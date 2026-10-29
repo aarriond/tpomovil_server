@@ -222,6 +222,89 @@ Para el gobierno de la secuencia en el firmware ([`LedCilindros`](../TPOmovil/sr
 * **Control de color y velocidad:** Los cátodos se gobiernan a través de transistores NPN vinculados a un temporizador dinámico que oscila entre **3 s** (régimen de ralentí) y **0,2 s** (velocidad máxima). Este temporizador se modula en sincronismo con el potenciómetro y el giro del motor PAP.
 * La cuenta entregada por el ADC se procesa para mantener la correspondencia exacta entre conmutación lumínica y régimen de giro:
 
+
+    ### Esquema conceptual para Cátodo Común                                                                                                                                 
+                                                                                                                                                                             
+    ```text                                                                                                                                                                  
+                   [ CONTROL DE COLOR (R, G, B) ]                                                                                                           
+                                       +5V                                                                                                                                   
+                                        |                                                                                                                                    
+                     +------------------+------------------+                                                                                                                 
+                     |                                     |                                                                                                                 
+               [R_pullup (10k)]                     (3) Emisor                                                                                                               
+                     |                                     |                                                                                                                 
+                     +--------------------------------- (2) Base  [BC557 (PNP)]                                                                                              
+                     |                                     |                                                                                                                 
+              [R_base_PNP (1k)]                     (1) Colector                                                                                                             
+                     |                                     |                                                                                                                 
+               (3) Colector                          [R_LED: 220 / 120]                                                                                                      
+                     |                                     |                                                                                                                 
+               [2N5551 (NPN)]                              +-----> Bus de Ánodo de Color                                                                                     
+                     |                                             (R, G o B a los 4 LEDs)                                                                                   
+         (2) Base ---+                                                                                                                                                       
+              |                                                                                                                                                              
+        [R_base (2.2k)]                                                                                                                                                      
+              |                                                                                                                                                              
+        GPIO Color LPC845 (3.3V)                                                                                                                                             
+              |                                                                                                                                                              
+         (1) Emisor                                                                                                                                                          
+              |                                                                                                                                                              
+             GND                                                                                                                                                             
+                                                                                                                                                                             
+    --------------------------------------------------------------------------------------                                                                                   
+                                                                                                                                                                             
+               [ SELECCIÓN DE CILINDRO (1 por cada LED) ]                                                                                                    
+                                                                                                                                                                             
+               Pin 4 (Cátodo Común) del LED del Cilindro (D1 .. D4)                                                                                                          
+                                        |                                                                                                                                    
+                                   (3) Colector                                                                                                                              
+                                        |                                                                                                                                    
+                                   [2N5551 (NPN)]                                                                                                                            
+                                        |                                                                                                                                    
+                            (2) Base ---+                                                                                                                                    
+                                 |                                                                                                                                           
+                           [R_base (2.2k)]                                                                                                                                   
+                                 |                                                                                                                                           
+                           GPIO Cilindro LPC845 (3.3V)                                                                                                                       
+                                 |                                                                                                                                           
+                            (1) Emisor                                                                                                                                       
+                                 |                                                                                                                                           
+                                GND                                                                                                                                          
+    ```                                                                                                                                                                      
+                                                                                                                                                                             
+    ### Selección de Color / Ánodos R, G, B                                                                                                              
+                                                                                                                                                                             
+    | Componente | Pin | Conectado a | Observaciones |                                                                                                                       
+    | :--- | :--- | :--- | :--- |                                                                                                                                            
+    | R base NPN | - | GPIO LPC845 a Base NPN | R de 2,2 kΩ para limitar corriente y proteger el pin del micro. |                                                            
+    | Driver NPN (2N5551) | Pin 1 (Emisor) | GND | Referencia de masa. |                                                                                                     
+    | Driver NPN (2N5551) | Pin 2 (Base) | Resistencia de 2,2 kΩ | Disparo por nivel alto (3,3V). |                                                                          
+    | Driver NPN (2N5551) | Pin 3 (Colector) | Resistencia de 1 kΩ | Conmuta a masa para polarizar la base del PNP. |                                                        
+    | R base PNP | - | Colector NPN a Base PNP | R de 1 kΩ: protección crítica, limita corriente y evita cortocircuito. |                                                    
+    | R pull-up PNP | - | Base PNP a +5V | R de 10 kΩ: mantiene el corte total del PNP en reposo. |                                                                          
+    | Potencia PNP (BC557) | Pin 3 (Emisor) | +5V | Línea de alimentación de potencia a 5V. |                                                                                
+    | Potencia PNP (BC557) | Pin 2 (Base) | Unión de R 1 kΩ y R 10 kΩ | Disparo del transistor al saturar el NPN. |                                                          
+    | Potencia PNP (BC557) | Pin 1 (Colector) | Resistencias de color | Entrega los +5V al color seleccionado. |                                                             
+    | R LED Rojo | - | Colector PNP a Ánodos Rojos | R de 220 Ω (fija corriente a ~12 mA con VF = 2,0V). |                                                                   
+    | R LED Verde/Azul | - | Colector PNP a Ánodos V/A | R de 120 Ω (fija corriente a ~12 mA con VF = 3,2V). |                                                               
+                                                                                                                                                                             
+    ### Selección de Cilindro / Cátodos Comunes                                                                                                             
+                                                                                                                                                                             
+    | Cilindro / Transistor | Pin | Conectado a | Observaciones |                                                                                                            
+    | :--- | :--- | :--- | :--- |                                                                                                                                            
+    | Q1 (Cilindro 1) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
+    | Q1 (Cilindro 1) | Pin 2 (Base) | GPIO Cilindro 1 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
+    | Q1 (Cilindro 1) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D1 | Cierra a masa para encender el Cilindro 1. |                                                         
+    | Q2 (Cilindro 2) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
+    | Q2 (Cilindro 2) | Pin 2 (Base) | GPIO Cilindro 2 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
+    | Q2 (Cilindro 2) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D2 | Cierra a masa para encender el Cilindro 2. |                                                         
+    | Q3 (Cilindro 3) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
+    | Q3 (Cilindro 3) | Pin 2 (Base) | GPIO Cilindro 3 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
+    | Q3 (Cilindro 3) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D3 | Cierra a masa para encender el Cilindro 3. |                                                         
+    | Q4 (Cilindro 4) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
+    | Q4 (Cilindro 4) | Pin 2 (Base) | GPIO Cilindro 4 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
+    | Q4 (Cilindro 4) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D4 | Cierra a masa para encender el Cilindro 4. |  
+
 ##### Mapeo ADC vs. Velocidad PAP vs. Tiempo de Conmutación
 
 | Cuenta del potenciómetro (ADC) | Velocidad del PAP | Tiempo de conmutación de colores | Porcentaje del acelerador |
