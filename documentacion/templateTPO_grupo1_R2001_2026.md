@@ -218,8 +218,8 @@ Para el gobierno de la secuencia en el firmware ([`LedCilindros`](../TPOmovil/sr
 > El número **8** ($2^3$) corresponde a la activación del **Bit 3**, utilizado en la abstracción del módulo `LedCilindros` que asigna 4 salidas digitales independientes por cilindro (RGBW: R, G, B y un canal W dedicado). En caso de utilizar físicamente LEDs RGB estándar de 3 canales de color (como figura en el circuito esquemático), el color blanco no utiliza una línea física propia de valor 8, sino que se genera mediante la síntesis aditiva activando los tres canales en simultáneo:
 > $$\text{Rojo} + \text{Verde} + \text{Azul} = 1 + 2 + 4 = \mathbf{7} \quad (\text{binario } 0111_2)$$
 
-* **Multiplexado:** Los LEDs cátodo común son alimentados desde los 5V (mediante un par transistorizado PNP + NPN) con una base de tiempo fija de **5 ms** para la conmutación entre dígitos, logrando persistencia retiniana sin parpadeo perceptible.
-* **Control de color y velocidad:** Los cátodos se gobiernan a través de transistores NPN vinculados a un temporizador dinámico que oscila entre **3 s** (régimen de ralentí) y **0,2 s** (velocidad máxima). Este temporizador se modula en sincronismo con el potenciómetro y el giro del motor PAP.
+* **Multiplexado:** Los LEDs cátodo común son alimentados desde los 5V (mediante un par transistorizado PNP + NPN) con una base de tiempo fija de **5 ms** controlada mediante el systick para la conmutación entre dígitos, logrando persistencia retiniana sin parpadeo perceptible.
+* **Control de color y velocidad:** Los cátodos se gobiernan a través de transistores NPN vinculados a un temporizador dinámico que oscila entre **3 s** (régimen de ralentí) y **0,2 s** (velocidad máxima). Este temporizador se modula en sincronismo con el potenciómetro y el giro del motor PAP. También es manejado mediante el systick.
 * La cuenta entregada por el ADC se procesa para mantener la correspondencia exacta entre conmutación lumínica y régimen de giro:
 
 
