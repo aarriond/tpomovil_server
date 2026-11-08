@@ -15,25 +15,13 @@
     // (completar con inicializaciones adicionales si fuera necesario)
 }
 
-Gpio c1_R(Gpio::PORT0, 0, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c1_G(Gpio::PORT0, 1, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c1_B(Gpio::PORT0, 2, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c1_W(Gpio::PORT0, 3, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-
-Gpio c2_R(Gpio::PORT0, 4, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c2_G(Gpio::PORT0, 5, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c2_B(Gpio::PORT0, 6, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c2_W(Gpio::PORT0, 7, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-
-Gpio c3_R(Gpio::PORT0, 8, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c3_G(Gpio::PORT0, 9, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c3_B(Gpio::PORT0, 10, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c3_W(Gpio::PORT0, 11, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-
-Gpio c4_R(Gpio::PORT0, 12, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c4_G(Gpio::PORT0, 13, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c4_B(Gpio::PORT0, 14, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
-Gpio c4_W(Gpio::PORT0, 15, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio EN_C1(Gpio::PORT0, 15, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio EN_C2(Gpio::PORT0, 14, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio EN_C3(Gpio::PORT0, 13, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio EN_C4(Gpio::PORT0, 9, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio LED_R(Gpio::PORT1, 2, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio LED_G(Gpio::PORT1, 0, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio LED_B(Gpio::PORT1, 1, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 
 Gpio* matrizRGBW[4][4] = {
     { &c1_R, &c1_G, &c1_B, &c1_W },
@@ -43,3 +31,13 @@ Gpio* matrizRGBW[4][4] = {
 };
 
 LedCilindros motorCilindros(matrizRGBW);
+
+Gpio MARCHA_DOWN(Gpio::PORT0, 0, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+Gpio MARCHA_UP(Gpio::PORT0, 1, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+
+//Definir pines LCD
+//Definir pines BT
+//Definir pines ADC
+//Definir pines ultrasonido
+//Definir pines steppers
+//Definir pines interrupción externa
