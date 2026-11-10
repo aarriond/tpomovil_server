@@ -4,8 +4,8 @@
         <nombre>TPO</nombre>
         <autores>Grupo1</autores>
         <creacion>07-06-2024 11:27:56</creacion>
-        <modificacion>12-06-2024 11:59:04</modificacion>
-        <carpeta>C:/Users/aarriond/uModelFactory/TPOMovil/tpomovil_fsm</carpeta>
+        <modificacion>10-11-2026 16:01:35</modificacion>
+        <carpeta>D:/DescargasLocales/Repositorios/tpomovil_server/documentacion</carpeta>
     </general>
     <configuracion>
         <hardware/>
@@ -62,8 +62,34 @@
                         <midPos>-659.6,-484.8</midPos>
                         <textPos>-274,0</textPos>
                     </tr0>
+                    <tr1>
+                        <idEvento>s_errorDetectado</idEvento>
+                        <idAcciones>t_displayError_005_S(),m_displayError()</idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-544.5,-385.1</midPos>
+                        <textPos>0,0</textPos>
+                    </tr1>
                 </transiciones>
             </estado1>
+            <estado2>
+                <diagrama>
+                    <nombre>FALLA</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-675</pos_x>
+                    <pos_y>-289</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_displayError</idEvento>
+                        <idAcciones>m_apagarMotor()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-790.1,-388.7</midPos>
+                        <textPos>-120,0</textPos>
+                    </tr0>
+                </transiciones>
+            </estado2>
         </maquina0>
         <maquina1>
             <nombre>MedidorCombustible</nombre>
@@ -209,29 +235,29 @@
         <maquina2>
             <nombre>Motor</nombre>
             <estadoInicial>
-                <pos_x>-620</pos_x>
-                <pos_y>-651.5</pos_y>
+                <pos_x>-608</pos_x>
+                <pos_y>-668.5</pos_y>
                 <idAcciones>m_apagarMotor()</idAcciones>
                 <idProxEstado>estado0</idProxEstado>
-                <midPos>-682,-592</midPos>
-                <textPos>-103,-78</textPos>
+                <midPos>-590,-645</midPos>
+                <textPos>-104,-78</textPos>
             </estadoInicial>
             <estado0>
                 <diagrama>
                     <nombre>APAGADO</nombre>
                     <color>#e0ffff</color>
-                    <pos_x>-514</pos_x>
-                    <pos_y>-595</pos_y>
+                    <pos_x>-521</pos_x>
+                    <pos_y>-552</pos_y>
                     <ancho>110</ancho>
                     <alto>65</alto>
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_etapaAdmision</idEvento>
-                        <idAcciones></idAcciones>
+                        <idEvento>s_encendidoMotor</idEvento>
+                        <idAcciones>m_admision(),t_timerRalenti_500_D()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
-                        <midPos>-680.1,-414.1</midPos>
-                        <textPos>-120,-52</textPos>
+                        <midPos>-880,-530</midPos>
+                        <textPos>-162,23</textPos>
                     </tr0>
                 </transiciones>
             </estado0>
@@ -239,43 +265,535 @@
                 <diagrama>
                     <nombre>ADMISION</nombre>
                     <color>#e0ffff</color>
-                    <pos_x>-903</pos_x>
-                    <pos_y>-311</pos_y>
+                    <pos_x>-875</pos_x>
+                    <pos_y>-132</pos_y>
                     <ancho>110</ancho>
                     <alto>65</alto>
                 </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_etapaCompresion &amp;&amp; !s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-752,-201</midPos>
+                        <textPos>-62,-39</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-754,-322</midPos>
+                        <textPos>-60,-20</textPos>
+                    </tr1>
+                </transiciones>
             </estado1>
             <estado2>
                 <diagrama>
                     <nombre>COMPRESION</nombre>
                     <color>#e0ffff</color>
-                    <pos_x>-631</pos_x>
-                    <pos_y>-308</pos_y>
+                    <pos_x>-603</pos_x>
+                    <pos_y>-129</pos_y>
                     <ancho>110</ancho>
                     <alto>65</alto>
                 </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_etapaExplosion &amp;&amp; !s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado3</idProxEstado>
+                        <midPos>-452,-151</midPos>
+                        <textPos>-205,-56</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-578.6,-261.8</midPos>
+                        <textPos>-92,-30</textPos>
+                    </tr1>
+                </transiciones>
             </estado2>
             <estado3>
                 <diagrama>
                     <nombre>EXPLOSION</nombre>
                     <color>#e0ffff</color>
-                    <pos_x>-332</pos_x>
-                    <pos_y>-315</pos_y>
+                    <pos_x>-304</pos_x>
+                    <pos_y>-136</pos_y>
                     <ancho>110</ancho>
                     <alto>65</alto>
                 </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_etapaEscape || !s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado4</idProxEstado>
+                        <midPos>-172,-151</midPos>
+                        <textPos>-51,-49</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-428.4,-235.4</midPos>
+                        <textPos>-4,-43</textPos>
+                    </tr1>
+                </transiciones>
             </estado3>
             <estado4>
                 <diagrama>
                     <nombre>ESCAPE</nombre>
                     <color>#e0ffff</color>
-                    <pos_x>-71</pos_x>
-                    <pos_y>-307</pos_y>
+                    <pos_x>-42</pos_x>
+                    <pos_y>-129</pos_y>
                     <ancho>110</ancho>
                     <alto>65</alto>
                 </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_etapaAdmision || !s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado1</idProxEstado>
+                        <midPos>-452,-11</midPos>
+                        <textPos>-159,9</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_interrupcionSecuencia</idEvento>
+                        <idAcciones></idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-190,-302</midPos>
+                        <textPos>3,-35</textPos>
+                    </tr1>
+                </transiciones>
             </estado4>
+            <estado5>
+                <diagrama>
+                    <nombre>ERROR_COMBUSTION</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-505</pos_x>
+                    <pos_y>-375</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_errorDetectado</idEvento>
+                        <idAcciones>m_apagarMotor()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-537.7,-471.3</midPos>
+                        <textPos>-136,-41</textPos>
+                    </tr0>
+                </transiciones>
+            </estado5>
         </maquina2>
+        <maquina3>
+            <nombre>TransmisionCaja</nombre>
+            <estadoInicial>
+                <pos_x>-500</pos_x>
+                <pos_y>-680</pos_y>
+                <idAcciones>m_apagarCaja()</idAcciones>
+                <idProxEstado>estado0</idProxEstado>
+                <midPos>-495,-640</midPos>
+                <textPos>10,-10</textPos>
+            </estadoInicial>
+            <estado0>
+                <diagrama>
+                    <nombre>APAGADA</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-490</pos_x>
+                    <pos_y>-560</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_encendidoMotor &amp;&amp; s_primeraVelocidad</idEvento>
+                        <idAcciones>m_girarPrimeraVelocidad()</idAcciones>
+                        <idProxEstado>estado1</idProxEstado>
+                        <midPos>-720,-520</midPos>
+                        <textPos>10,-25</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_reversa &amp;&amp; s_encendidoMotor</idEvento>
+                        <idAcciones>m_marchaAtras()</idAcciones>
+                        <idProxEstado>estado4</idProxEstado>
+                        <midPos>-280,-600</midPos>
+                        <textPos>-120,-30</textPos>
+                    </tr1>
+                </transiciones>
+            </estado0>
+            <estado1>
+                <diagrama>
+                    <nombre>PRIMERA_VELOCIDAD</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-880</pos_x>
+                    <pos_y>-530</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>(s_encendidoMotor &amp;&amp; s_puntoMuerto) || !s_encendidoMotor</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-700,-600</midPos>
+                        <textPos>-200,-30</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_encendidoMotor &amp;&amp; s_segundaVelocidad</idEvento>
+                        <idAcciones>m_girarSegundaVelocidad()</idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-860,-440</midPos>
+                        <textPos>10,-10</textPos>
+                    </tr1>
+                </transiciones>
+            </estado1>
+            <estado2>
+                <diagrama>
+                    <nombre>SEGUNDA_VELOCIDAD</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-880</pos_x>
+                    <pos_y>-350</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>(s_encendidoMotor &amp;&amp; s_puntoMuerto) || !s_encendidoMotor</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-670,-450</midPos>
+                        <textPos>-107,74</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_encendidoMotor &amp;&amp; s_primeraVelocidad</idEvento>
+                        <idAcciones>m_girarPrimeraVelocidad()</idAcciones>
+                        <idProxEstado>estado1</idProxEstado>
+                        <midPos>-900,-440</midPos>
+                        <textPos>-250,-10</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_encendidoMotor &amp;&amp; s_terceraVelocidad</idEvento>
+                        <idAcciones>m_girarTerceraVelocidad()</idAcciones>
+                        <idProxEstado>estado3</idProxEstado>
+                        <midPos>-860,-260</midPos>
+                        <textPos>10,-10</textPos>
+                    </tr2>
+                </transiciones>
+            </estado2>
+            <estado3>
+                <diagrama>
+                    <nombre>TERCERA_VELOCIDAD</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-884</pos_x>
+                    <pos_y>-165</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_encendidoMotor &amp;&amp; s_segundaVelocidad</idEvento>
+                        <idAcciones>m_girarSegundaVelocidad()</idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-900,-260</midPos>
+                        <textPos>-250,-10</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_encendidoMotor &amp;&amp; s_cuartavelocidad</idEvento>
+                        <idAcciones>m_girarCuartaVelocidad()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-869.3,-88.9</midPos>
+                        <textPos>42,-16</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>(s_encendidoMotor &amp;&amp; s_puntoMuerto) || !s_encendidoMotor</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-388,-283</midPos>
+                        <textPos>-414,-38</textPos>
+                    </tr2>
+                </transiciones>
+            </estado3>
+            <estado4>
+                <diagrama>
+                    <nombre>MARCHA_ATRAS</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-120</pos_x>
+                    <pos_y>-560</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>(s_encendidoMotor &amp;&amp; s_puntoMuerto) || !s_encendidoMotor</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-280,-500</midPos>
+                        <textPos>-150,15</textPos>
+                    </tr0>
+                </transiciones>
+            </estado4>
+            <estado5>
+                <diagrama>
+                    <nombre>CUARTA_VELOCIDAD</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-883</pos_x>
+                    <pos_y>-13</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>s_encendidoMotor &amp;&amp; s_terceraVelocidad</idEvento>
+                        <idAcciones>m_girarTerceraVelocidad()</idAcciones>
+                        <idProxEstado>estado3</idProxEstado>
+                        <midPos>-899.7,-89.1</midPos>
+                        <textPos>-300,-11</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>(s_encendidoMotor &amp;&amp; s_puntoMuerto) || !s_encendidoMotor</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-168,-170</midPos>
+                        <textPos>-414,-38</textPos>
+                    </tr1>
+                </transiciones>
+            </estado5>
+        </maquina3>
+        <maquina4>
+            <nombre>TransmisionVelocidades</nombre>
+            <estadoInicial>
+                <pos_x>-560</pos_x>
+                <pos_y>-700</pos_y>
+                <idAcciones>m_recibirNivelCombustible(),m_desconectar()</idAcciones>
+                <idProxEstado>estado0</idProxEstado>
+                <midPos>-520,-660</midPos>
+                <textPos>-120,-30</textPos>
+            </estadoInicial>
+            <estado0>
+                <diagrama>
+                    <nombre>NEUTRO</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-500</pos_x>
+                    <pos_y>-620</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>!s_combustibleVacio</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-480,-690</midPos>
+                        <textPos>15,-30</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_reversa &amp;&amp; s_menor20</idEvento>
+                        <idAcciones>m_conectar(),m_medirvelocidad(),m_recibirNivelCombustible()</idAcciones>
+                        <idProxEstado>estado1</idProxEstado>
+                        <midPos>-720,-730</midPos>
+                        <textPos>-60,-40</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_primeravelocidad &amp;&amp; s_menor20</idEvento>
+                        <idAcciones>m_conectar(),m_recibirNivelCombustible(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-720,-440</midPos>
+                        <textPos>-130,-40</textPos>
+                    </tr2>
+                    <tr3>
+                        <idEvento>s_segundavelocidad &amp;&amp; !s_menor20 &amp;&amp; s_menor40</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_conectar(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado3</idProxEstado>
+                        <midPos>-280,-730</midPos>
+                        <textPos>10,-40</textPos>
+                    </tr3>
+                    <tr4>
+                        <idEvento>s_tercervelocidad &amp;&amp; !s_menor40</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_conectar(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado4</idProxEstado>
+                        <midPos>-280,-440</midPos>
+                        <textPos>20,-30</textPos>
+                    </tr4>
+                    <tr5>
+                        <idEvento>s_combustibleVacio</idEvento>
+                        <idAcciones>m_apagarMotor(),m_desconectar()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-500,-480</midPos>
+                        <textPos>-120,-20</textPos>
+                    </tr5>
+                </transiciones>
+            </estado0>
+            <estado1>
+                <diagrama>
+                    <nombre>REVERSA</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-900</pos_x>
+                    <pos_y>-780</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>!s_combustibleVacio</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado1</idProxEstado>
+                        <midPos>-940,-720</midPos>
+                        <textPos>-140,10</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_crucero</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_medirvelocidad(),m_mantener_velocidad()</idAcciones>
+                        <idProxEstado>estado1</idProxEstado>
+                        <midPos>-820,-720</midPos>
+                        <textPos>10,10</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_neutro</idEvento>
+                        <idAcciones>m_desconectar(),m_recibirNivelCombustible(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-710,-650</midPos>
+                        <textPos>-80,10</textPos>
+                    </tr2>
+                    <tr3>
+                        <idEvento>s_combustibleVacio</idEvento>
+                        <idAcciones>m_apagarMotor(),m_desconectar()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-720,-500</midPos>
+                        <textPos>-140,-40</textPos>
+                    </tr3>
+                </transiciones>
+            </estado1>
+            <estado2>
+                <diagrama>
+                    <nombre>PRIMERA</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-920</pos_x>
+                    <pos_y>-320</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>!s_combustibleVacio</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-880,-250</midPos>
+                        <textPos>10,10</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_crucero</idEvento>
+                        <idAcciones>m_mantener_velocidad(),m_medirvelocidad(),m_recibirNivelCombustible()</idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-950,-260</midPos>
+                        <textPos>-140,10</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_neutro || !s_menor20</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_medirvelocidad(),m_desconectar()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-730,-540</midPos>
+                        <textPos>-180,-30</textPos>
+                    </tr2>
+                    <tr3>
+                        <idEvento>s_combustibleVacio</idEvento>
+                        <idAcciones>m_apagarMotor(),m_desconectar()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-720,-380</midPos>
+                        <textPos>10,-20</textPos>
+                    </tr3>
+                </transiciones>
+            </estado2>
+            <estado3>
+                <diagrama>
+                    <nombre>SEGUNDA</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-100</pos_x>
+                    <pos_y>-780</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>!s_combustibleVacio</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado3</idProxEstado>
+                        <midPos>-140,-720</midPos>
+                        <textPos>10,10</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_crucero</idEvento>
+                        <idAcciones>m_mantener_velocidad(),m_medirvelocidad(),m_recibirNivelCombustible()</idAcciones>
+                        <idProxEstado>estado3</idProxEstado>
+                        <midPos>-70,-720</midPos>
+                        <textPos>10,10</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_neutro || s_menor20 || !s_menor40</idEvento>
+                        <idAcciones>m_desconectar(),m_medirvelocidad(),m_recibirNivelCombustible()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-280,-650</midPos>
+                        <textPos>10,10</textPos>
+                    </tr2>
+                    <tr3>
+                        <idEvento>s_combustibleVacio</idEvento>
+                        <idAcciones>m_apagarMotor(),m_desconectar()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-280,-520</midPos>
+                        <textPos>-140,-40</textPos>
+                    </tr3>
+                </transiciones>
+            </estado3>
+            <estado4>
+                <diagrama>
+                    <nombre>TERCERA</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-120</pos_x>
+                    <pos_y>-320</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>!s_combustibleVacio</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado4</idProxEstado>
+                        <midPos>-90,-260</midPos>
+                        <textPos>10,10</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_crucero</idEvento>
+                        <idAcciones>m_recibirNivelCombustible(),m_mantener_velocidad(),m_medirvelocidad()</idAcciones>
+                        <idProxEstado>estado4</idProxEstado>
+                        <midPos>-150,-250</midPos>
+                        <textPos>10,-40</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_neutro || s_menor40</idEvento>
+                        <idAcciones>m_desconectar(),m_medirvelocidad(),m_recibirNivelCombustible()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-290,-540</midPos>
+                        <textPos>10,-30</textPos>
+                    </tr2>
+                    <tr3>
+                        <idEvento>s_combustibleVacio</idEvento>
+                        <idAcciones>m_apagarMotor(),m_desconectar()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-280,-380</midPos>
+                        <textPos>-150,-15</textPos>
+                    </tr3>
+                </transiciones>
+            </estado4>
+            <estado5>
+                <diagrama>
+                    <nombre>APAGADO</nombre>
+                    <color>#e0ffff</color>
+                    <pos_x>-495</pos_x>
+                    <pos_y>-280</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+            </estado5>
+        </maquina4>
     </maquinas>
     <eventos>
         <ev0>s_encendidoMotor</ev0>
@@ -284,6 +802,26 @@
         <ev3>s_etapaAdmision</ev3>
         <ev4>s_verificacionEncendido</ev4>
         <ev5>s_reservaCombustible</ev5>
+        <ev6>s_errorDetectado</ev6>
+        <ev7>e_displayError</ev7>
+        <ev8>s_displayError</ev8>
+        <ev9>s_etapaCompresion</ev9>
+        <ev10>s_etapaExplosion</ev10>
+        <ev11>s_etapaEscape</ev11>
+        <ev12>s_interrupcionSecuencia</ev12>
+        <ev13>s_reversa</ev13>
+        <ev14>s_puntoMuerto</ev14>
+        <ev15>s_primeraVelocidad</ev15>
+        <ev16>s_segundaVelocidad</ev16>
+        <ev17>s_terceraVelocidad</ev17>
+        <ev18>s_primeravelocidad</ev18>
+        <ev19>s_segundavelocidad</ev19>
+        <ev20>s_tercervelocidad</ev20>
+        <ev21>s_menor20</ev21>
+        <ev22>s_menor40</ev22>
+        <ev23>s_neutro</ev23>
+        <ev24>s_crucero</ev24>
+        <ev25>s_cuartavelocidad</ev25>
     </eventos>
     <acciones>
         <acc0>m_encenderMotor()</acc0>
@@ -292,6 +830,21 @@
         <acc3>m_recibirNivelCombustible()</acc3>
         <acc4>m_avisarVacio()</acc4>
         <acc5>m_avisarErrorMedicion()</acc5>
+        <acc6>t_displayError_005_S()</acc6>
+        <acc7>t_displayError_005_stop()</acc7>
+        <acc8>m_displayError()</acc8>
+        <acc9>m_admision()</acc9>
+        <acc10>t_timerRalenti_500_D()</acc10>
+        <acc11>m_apagarCaja()</acc11>
+        <acc12>m_marchaAtras()</acc12>
+        <acc13>m_girarPrimeraVelocidad()</acc13>
+        <acc14>m_girarSegundaVelocidad()</acc14>
+        <acc15>m_girarTerceraVelocidad()</acc15>
+        <acc16>m_desconectar()</acc16>
+        <acc17>m_medirvelocidad()</acc17>
+        <acc18>m_conectar()</acc18>
+        <acc19>m_mantener_velocidad()</acc19>
+        <acc20>m_girarCuartaVelocidad()</acc20>
     </acciones>
     <variables>
         <var0>MEDIDA</var0>

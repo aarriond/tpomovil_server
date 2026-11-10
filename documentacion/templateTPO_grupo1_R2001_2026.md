@@ -27,7 +27,6 @@
 | Apellido y Nombres | Legajo | Calificación Individual | Fecha |
 | :--- | :---: | :---: | :---: |
 | Arriondo, Alexis Damian | 138052-7 | | |
-| Mansilla, Federico Gabriel | 210239-0 | | |
 | Flores, Tomás Manuel | 177799-3 | | |
 | Núñez, Sofía Fiamma | 233290-5 | | |
 
