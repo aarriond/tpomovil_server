@@ -20,28 +20,31 @@ const uint32_t periodoMarcha[CANT_MARCHAS] = {
     1500,   // 4ª  -> 2 ms por paso
      1000    // 5ª  -> 1,6 ms por paso
 };
+
+extern LedCilindros* g_instanciaCilindros;
+Gpio cil1(Gpio::PORT0, 15, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+Gpio cil2(Gpio::PORT0, 14, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+Gpio cil3(Gpio::PORT0, 13, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+Gpio cil4(Gpio::PORT0, 9, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+
+// 2. Definir pines de Cátodos (Colores compartidos R, G, B)
+Gpio pinR(Gpio::PORT1, 2, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+Gpio pinG(Gpio::PORT1, 0, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+Gpio pinB(Gpio::PORT1, 1, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+
+
 int main(void) {
-    inicializacion();
-    motorX.init(true);
+inicializacion();
+    Gpio* anodos[4]  = { &cil1, &cil2, &cil3, &cil4 };
+    Gpio* catodos[3] = { &pinR, &pinG, &pinB };
 
-    CTimer0_Init(F_CPU_MHZ);
-    CTimer0_Config(periodoMarcha[marchaActual], HandlerPasoMotor);
-    CTimer0_Start();                            // arranca en 1
+    LedCilindros motorCilindros(anodos, catodos);
+    g_instanciaCilindros = &motorCilindros;
 
-    bool ultimo = true;
+    // Iniciar prueba con un tiempo de 750ms por paso
+    motorCilindros.prueba(750);
 
     while (1) {
-        bool actual = btnUsr.GetPin();
-
-        if (ultimo && !actual) {
-            marchaActual++;
-            if (marchaActual >= CANT_MARCHAS) {
-                marchaActual = 0;
-            }
-            CTimer0_SetPeriodo(periodoMarcha[marchaActual]);
-
-            for (volatile int d = 0; d < 400000; d++);
-        }
-        ultimo = actual;
+        // El bucle principal puede encargarse del botón o lectura del ADC/potenciómetro
     }
 }
