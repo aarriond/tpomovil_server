@@ -71,3 +71,4 @@ void LedCilindros::detener()
 			*m_ledsRGBW[cil][canal]=false;
 		}
 	}
+}
