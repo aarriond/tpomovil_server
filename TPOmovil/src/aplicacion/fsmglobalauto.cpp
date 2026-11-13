@@ -136,7 +136,7 @@ public:
     }
 };
 
-int main() {
+/*int main() {
     // Crear auto con motor apagado y tanque vacio
     Auto auto1(EstadoMotor::APAGADO, EstadoTanque::VACIO);
     auto1.mostrarEstado();
@@ -157,4 +157,4 @@ int main() {
     auto1.mostrarEstado();
     
     return 0;
-}
+}*/
