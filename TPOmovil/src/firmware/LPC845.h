@@ -2063,4 +2063,22 @@ typedef struct {
 
 #define NVIC_PININT0_BIT 24U
 
+typedef struct {
+  __IO uint32_t IR;       /**< Interrupt Register. offset: 0x00 */
+  __IO uint32_t TCR;      /**< Timer Control Register. offset: 0x04 */
+  __IO uint32_t TC;       /**< Timer Counter. offset: 0x08 */
+  __IO uint32_t PR;       /**< Prescale Register. offset: 0x0C */
+  __IO uint32_t PC;       /**< Prescale Counter. offset: 0x10 */
+  __IO uint32_t MCR;      /**< Match Control Register. offset: 0x14 */
+  __IO uint32_t MR[4];    /**< Match Registers 0 to 3. offset: 0x18 - 0x24 */
+  __IO uint32_t CCR;      /**< Capture Control Register. offset: 0x28 */
+  __I  uint32_t CR[4];    /**< Capture Registers 0 to 3. offset: 0x2C - 0x38 */
+  __IO uint32_t EMR;      /**< External Match Register. offset: 0x3C */
+       uint8_t  RESERVED_0[44];
+  __IO uint32_t CTCR;     /**< Count Control Register. offset: 0x70 */
+  __IO uint32_t PWMC;     /**< PWM Control Register. offset: 0x74 */
+} CTIMER_Type;
+
+#define CTIMER0_BASE                             (0x40038000u)
+#define CTIMER0                                  ((CTIMER_Type *) CTIMER0_BASE)
 #endif /* LPC845_H_ */
