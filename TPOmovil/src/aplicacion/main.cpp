@@ -1,71 +1,47 @@
-/*
- * Copyright 2022 NXP
- * NXP confidential.
- * This software is owned or controlled by NXP and may only be used strictly
- * in accordance with the applicable license terms.  By expressly accepting
- * such terms or by downloading, installing, activating and/or otherwise using
- * the software, you are agreeing that you have read, and that you agree to
- * comply with and are bound by, such license terms.  If you do not agree to
- * be bound by the applicable license terms, then you may not retain, install,
- * activate or otherwise use the software.
- */
-
 #include <cr_section_macros.h>
-
-// TODO: insert other include files here
 #include "main.h"
+
 // TODO: insert other definitions and declarations here
 
-Gpio pinStepY  (Gpio::PORT0, 16, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y STEP
-Gpio pinDirY   (Gpio::PORT0, 17, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y DIR
-Gpio pinEnable (Gpio::PORT0, 18, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // ENABLE común
-Gpio pinStepX  (Gpio::PORT0, 19, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X STEP
-Gpio pinDirX   (Gpio::PORT0, 20, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X DIR
+#define F_CPU_MHZ 12
 
-// Botón USR
-Gpio btnUsr    (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
-DRV8825 motorX(pinStepX, pinDirX, &pinEnable);
-DRV8825 motorY(pinStepY, pinDirY, &pinEnable);
+#define CANT_MARCHAS 5
 
-int main(void) {
-    // Inicializar los drivers con el método init de la clase (fija direcciones y habilita ENABLE en LOW)
-    motorX.init(true);
-    motorY.init(true);
-
-    int motorActivo = 0;
-    bool ultimoEstadoBoton = true;
-
-    motorX.moverPasos(1000000);
-    motorY.moverPasos(0);
-
-    while (1) {
-        bool estadoActualBoton = btnUsr.GetPin();
-
-        if (ultimoEstadoBoton && !estadoActualBoton) {
-            motorActivo = 1 - motorActivo; 
-
-            // Asignar pasos según el motor que queda activo
-            if (motorActivo == 0) {
-                motorX.moverPasos(1000000);
-                motorY.moverPasos(0);
-            } else {
-                motorX.moverPasos(0);
-                motorY.moverPasos(1000000);
-            }
-
-            // Antirrebote por software
-            for (volatile int d = 0; d < 400000; d++);
-        }
-        ultimoEstadoBoton = estadoActualBoton;
-
-        // Gestionar el movimiento llamando al método de la clase
-        if (motorActivo == 0) {
-            motorX.atenderInterrupcion();
-        } else {
-            motorY.atenderInterrupcion();
-        }
-    }
-    return 0;
+void HandlerPasoMotor(void) {
+	motorX.moverPasos();
+	motorY.moverPasos();
 }
 
+int marchaActual = 0;
+const uint32_t periodoMarcha[CANT_MARCHAS] = {
+    3000,   // 1ª  -> 6 ms por paso
+    2500,   // 2ª  -> 4 ms por paso
+    2000,   // 3ª  -> 2,8 ms por paso
+    1500,   // 4ª  -> 2 ms por paso
+     1000    // 5ª  -> 1,6 ms por paso
+};
+int main(void) {
+    inicializacion();
+    motorX.init(true);
 
+    CTimer0_Init(F_CPU_MHZ);
+    CTimer0_Config(periodoMarcha[marchaActual], HandlerPasoMotor);
+    CTimer0_Start();                            // arranca en 1
+
+    bool ultimo = true;
+
+    while (1) {
+        bool actual = btnUsr.GetPin();
+
+        if (ultimo && !actual) {
+            marchaActual++;
+            if (marchaActual >= CANT_MARCHAS) {
+                marchaActual = 0;
+            }
+            CTimer0_SetPeriodo(periodoMarcha[marchaActual]);
+
+            for (volatile int d = 0; d < 400000; d++);
+        }
+        ultimo = actual;
+    }
+}
