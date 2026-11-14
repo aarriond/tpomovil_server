@@ -82,7 +82,7 @@ Simulación simplificada del funcionamiento de un automóvil usando el microcont
 
 * **Tanque de combustible:** Medición del nivel de líquido en un recipiente mediante un sensor de ultrasonido (**HC-SR04**), simulando las etapas de **sobrellenado, cargado, reserva y vacío**, además de detectar fallas por fluctuaciones anómalas con el motor encendido.
 * **Motor:** Representado por un motor paso a paso (PAP) comandado por **CTimer**, cuya velocidad responde al pedal acelerador (analógico vía ADC) con filtros digitales, rampas de inercia y soporte para **velocidad crucero**.
-* **Transmisión:** Representada por un segundo PAP independiente gobernado por una **selectora secuencial de marchas (R — N — 1 — 2 — 3 — 4)** y por el balance dinámico entre acelerador y **pedal de freno**, emulando las relaciones de desmultiplicación reales.
+* **Transmisión:** Representada por un segundo PAP independiente que simula una **caja automática de 4 marchas** con **selectora R — N — D**. En D las marchas se eligen solas según el régimen del motor y el balance dinámico entre acelerador y **pedal de freno**, emulando las relaciones de desmultiplicación reales.
 * **Secuencia de combustión dentro del motor:** Representación visual del ciclo Otto de 4 tiempos y orden de encendido (1-3-4-2) mediante una matriz de 4 LEDs RGB multiplexados temporizados por **SysTick**, sincronizados con el régimen de giro.
 * **Simulación de fallas y seguridad:** Detección de fallas críticas (mecánicas/eléctricas) mediante un pulsador conectado a una **interrupción externa (PINT)** que aborta la secuencia activa y detiene el vehículo.
 * **Display LCD:** Instrumento de cabina encargado de reflejar la velocidad instantánea actual y los códigos/mensajes de fallas operativas del sistema.
@@ -108,7 +108,7 @@ A fines de estructurar el sistema, el proyecto se divide en cuatro bloques funci
 
 * **Tanque de combustible:** Adquisición de nivel mediante ultrasonido HC-SR04, discretización en cuatro estados operativos (sobrellenado, cargado, reserva y vacío) y supervisión contra variaciones de nivel anómalas durante la marcha.
 * **Motor:** Gobernado por la lectura del potenciómetro acelerador (ADC), genera el régimen de giro del motor PAP principal a través del CTimer, aplicando filtros digitales, rampas de inercia y control de velocidad crucero.
-* **Transmisión:** Controla un segundo motor PAP independiente acoplado mediante la selectora secuencial de marchas (R — N — 1 — 2 — 3 — 4), modulando su velocidad de acuerdo con las relaciones de desmultiplicación y el balance entre acelerador y freno.
+* **Transmisión:** Controla un segundo motor PAP independiente mediante una selectora R — N — D y una caja automática de 4 marchas, modulando su velocidad de acuerdo con las relaciones de desmultiplicación y el balance entre acelerador y freno.
 * **Secuencia de combustión (Ciclo Otto):** Multiplexación temporal mediante SysTick de 4 LEDs RGB cátodo común, emulando los tiempos de admisión, compresión, explosión y escape de los 4 cilindros con orden de encendido real (1-3-4-2).
 
 ---
@@ -140,15 +140,10 @@ Control de estados `APAGADO`, `ADMISION`, `COMPRESION`, `EXPLOSION`, `ESCAPE` y 
 
 ![FSM Secuencia de Combustión](images/04_fsm_secuencia_combustion.png)
 
-#### 4. FSM Transmisión (Caja de Cambios - Arquitectura básica)
-Control de estados `APAGADA`, `PRIMERA_VELOCIDAD`, `SEGUNDA_VELOCIDAD`, `TERCERA_VELOCIDAD` y `MARCHA_ATRAS`.
+#### 4. FSM Transmisión (Caja automática)
+Control de estados `APAGADA`, `NEUTRO`, `MARCHA_ATRAS`, `PRIMERA_VELOCIDAD`, `SEGUNDA_VELOCIDAD`, `TERCERA_VELOCIDAD` y `CUARTA_VELOCIDAD`. `APAGADA` indica que la caja no es accionable (motor apagado); al encenderse el motor se pasa a `NEUTRO`. Las posiciones de la selectora corresponden a estados: R = `MARCHA_ATRAS`, N = `NEUTRO` y D = cualquiera de las cuatro velocidades, entre las que se pasa automáticamente según el régimen del motor (ver la sección Transmisión). Desde cualquier marcha, el punto muerto o el apagado del motor llevan a `NEUTRO`, y si el motor está apagado se continúa a `APAGADA`.
 
-![FSM Transmisión - Caja de Cambios](images/05_fsm_transmision_caja.png)
-
-#### 5. FSM Transmisión y Acople de Velocidades
-Control integral de relaciones y marcha crucero con estados `NEUTRO`, `PRIMERA`, `SEGUNDA`, `TERCERA`, `REVERSA` y `APAGADO`.
-
-![FSM Transmisión y Acople](images/06_fsm_transmision_velocidades.png)
+![FSM Transmisión - Caja automática](images/05_fsm_transmision_caja.png)
 
 ---
 
@@ -217,110 +212,61 @@ Para el gobierno de la secuencia en el firmware ([`LedCilindros`](../TPOmovil/sr
 > El número **8** ($2^3$) corresponde a la activación del **Bit 3**, utilizado en la abstracción del módulo `LedCilindros` que asigna 4 salidas digitales independientes por cilindro (RGBW: R, G, B y un canal W dedicado). En caso de utilizar físicamente LEDs RGB estándar de 3 canales de color (como figura en el circuito esquemático), el color blanco no utiliza una línea física propia de valor 8, sino que se genera mediante la síntesis aditiva activando los tres canales en simultáneo:
 > $$\text{Rojo} + \text{Verde} + \text{Azul} = 1 + 2 + 4 = \mathbf{7} \quad (\text{binario } 0111_2)$$
 
-* **Multiplexado:** Los LEDs cátodo común son alimentados desde los 5V (mediante un par transistorizado PNP + NPN) con una base de tiempo fija de **5 ms** controlada mediante el systick para la conmutación entre dígitos, logrando persistencia retiniana sin parpadeo perceptible.
-* **Control de color y velocidad:** Los cátodos se gobiernan a través de transistores NPN vinculados a un temporizador dinámico que oscila entre **3 s** (régimen de ralentí) y **0,2 s** (velocidad máxima). Este temporizador se modula en sincronismo con el potenciómetro y el giro del motor PAP. También es manejado mediante el systick.
+* **Multiplexado:** Los LEDs cátodo común son alimentados desde los 5V (mediante un par transistorizado PNP + NPN) con una base de tiempo fija de **4 ms** por cilindro, controlada mediante el systick para la conmutación entre cilindros. El barrido completo de los 4 LEDs dura 16 ms (≈ 62,5 Hz), logrando persistencia retiniana sin parpadeo perceptible.
+* **Control de color y velocidad:** Cada paso de la secuencia (una fila de la tabla) dura medio giro del cigüeñal: $T_{paso} = 30000 / \text{rpm}$ ms. El tiempo oscila entre **2 s** (ralentí, 15 rpm) y **0,2 s** (velocidad máxima, 150 rpm). Se calcula a partir de las mismas rpm (ya filtradas y con rampa) que gobiernan el motor PAP, por lo que la secuencia queda sincronizada con su giro, incluso durante las rampas y en velocidad crucero. También es manejado mediante el systick.
 * La cuenta entregada por el ADC se procesa para mantener la correspondencia exacta entre conmutación lumínica y régimen de giro:
-
-
-    ### Esquema conceptual para Cátodo Común                                                                                                                                 
-                                                                                                                                                                             
-    ```text                                                                                                                                                                  
-                   [ CONTROL DE COLOR (R, G, B) ]                                                                                                           
-                                       +5V                                                                                                                                   
-                                        |                                                                                                                                    
-                     +------------------+------------------+                                                                                                                 
-                     |                                     |                                                                                                                 
-               [R_pullup (10k)]                     (3) Emisor                                                                                                               
-                     |                                     |                                                                                                                 
-                     +--------------------------------- (2) Base  [BC557 (PNP)]                                                                                              
-                     |                                     |                                                                                                                 
-              [R_base_PNP (1k)]                     (1) Colector                                                                                                             
-                     |                                     |                                                                                                                 
-               (3) Colector                          [R_LED: 220 / 120]                                                                                                      
-                     |                                     |                                                                                                                 
-               [2N5551 (NPN)]                              +-----> Bus de Ánodo de Color                                                                                     
-                     |                                             (R, G o B a los 4 LEDs)                                                                                   
-         (2) Base ---+                                                                                                                                                       
-              |                                                                                                                                                              
-        [R_base (2.2k)]                                                                                                                                                      
-              |                                                                                                                                                              
-        GPIO Color LPC845 (3.3V)                                                                                                                                             
-              |                                                                                                                                                              
-         (1) Emisor                                                                                                                                                          
-              |                                                                                                                                                              
-             GND                                                                                                                                                             
-                                                                                                                                                                             
-    --------------------------------------------------------------------------------------                                                                                   
-                                                                                                                                                                             
-               [ SELECCIÓN DE CILINDRO (1 por cada LED) ]                                                                                                    
-                                                                                                                                                                             
-               Pin 4 (Cátodo Común) del LED del Cilindro (D1 .. D4)                                                                                                          
-                                        |                                                                                                                                    
-                                   (3) Colector                                                                                                                              
-                                        |                                                                                                                                    
-                                   [2N5551 (NPN)]                                                                                                                            
-                                        |                                                                                                                                    
-                            (2) Base ---+                                                                                                                                    
-                                 |                                                                                                                                           
-                           [R_base (2.2k)]                                                                                                                                   
-                                 |                                                                                                                                           
-                           GPIO Cilindro LPC845 (3.3V)                                                                                                                       
-                                 |                                                                                                                                           
-                            (1) Emisor                                                                                                                                       
-                                 |                                                                                                                                           
-                                GND                                                                                                                                          
-    ```                                                                                                                                                                      
-                                                                                                                                                                             
-    ### Selección de Color / Ánodos R, G, B                                                                                                              
-                                                                                                                                                                             
-    | Componente | Pin | Conectado a | Observaciones |                                                                                                                       
-    | :--- | :--- | :--- | :--- |                                                                                                                                            
-    | R base NPN | - | GPIO LPC845 a Base NPN | R de 2,2 kΩ para limitar corriente y proteger el pin del micro. |                                                            
-    | Driver NPN (2N5551) | Pin 1 (Emisor) | GND | Referencia de masa. |                                                                                                     
-    | Driver NPN (2N5551) | Pin 2 (Base) | Resistencia de 2,2 kΩ | Disparo por nivel alto (3,3V). |                                                                          
-    | Driver NPN (2N5551) | Pin 3 (Colector) | Resistencia de 1 kΩ | Conmuta a masa para polarizar la base del PNP. |                                                        
-    | R base PNP | - | Colector NPN a Base PNP | R de 1 kΩ: protección crítica, limita corriente y evita cortocircuito. |                                                    
-    | R pull-up PNP | - | Base PNP a +5V | R de 10 kΩ: mantiene el corte total del PNP en reposo. |                                                                          
-    | Potencia PNP (BC557) | Pin 3 (Emisor) | +5V | Línea de alimentación de potencia a 5V. |                                                                                
-    | Potencia PNP (BC557) | Pin 2 (Base) | Unión de R 1 kΩ y R 10 kΩ | Disparo del transistor al saturar el NPN. |                                                          
-    | Potencia PNP (BC557) | Pin 1 (Colector) | Resistencias de color | Entrega los +5V al color seleccionado. |                                                             
-    | R LED Rojo | - | Colector PNP a Ánodos Rojos | R de 220 Ω (fija corriente a ~12 mA con VF = 2,0V). |                                                                   
-    | R LED Verde/Azul | - | Colector PNP a Ánodos V/A | R de 120 Ω (fija corriente a ~12 mA con VF = 3,2V). |                                                               
-                                                                                                                                                                             
-    ### Selección de Cilindro / Cátodos Comunes                                                                                                             
-                                                                                                                                                                             
-    | Cilindro / Transistor | Pin | Conectado a | Observaciones |                                                                                                            
-    | :--- | :--- | :--- | :--- |                                                                                                                                            
-    | Q1 (Cilindro 1) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
-    | Q1 (Cilindro 1) | Pin 2 (Base) | GPIO Cilindro 1 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
-    | Q1 (Cilindro 1) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D1 | Cierra a masa para encender el Cilindro 1. |                                                         
-    | Q2 (Cilindro 2) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
-    | Q2 (Cilindro 2) | Pin 2 (Base) | GPIO Cilindro 2 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
-    | Q2 (Cilindro 2) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D2 | Cierra a masa para encender el Cilindro 2. |                                                         
-    | Q3 (Cilindro 3) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
-    | Q3 (Cilindro 3) | Pin 2 (Base) | GPIO Cilindro 3 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
-    | Q3 (Cilindro 3) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D3 | Cierra a masa para encender el Cilindro 3. |                                                         
-    | Q4 (Cilindro 4) | Pin 1 (Emisor) | GND | Masa del circuito. |                                                                                                          
-    | Q4 (Cilindro 4) | Pin 2 (Base) | GPIO Cilindro 4 vía R 2,2 kΩ | Resistencia de 2,2 kΩ en serie con el micro. |                                                         
-    | Q4 (Cilindro 4) | Pin 3 (Colector) | Pin 4 (Cátodo Común) de D4 | Cierra a masa para encender el Cilindro 4. |  
 
 ##### Mapeo ADC vs. Velocidad PAP vs. Tiempo de Conmutación
 
 | Cuenta del potenciómetro (ADC) | Velocidad del PAP | Tiempo de conmutación de colores | Porcentaje del acelerador |
 | :---: | :---: | :---: | :---: |
-| 0 | 15 rpm | 3,0 segundos | 0% (Ralentí) |
-| 2000 | 80 rpm | 1,5 segundos | ~50% |
+| 0 | 15 rpm | 2,0 segundos | 0% (Ralentí) |
+| 2000 | 80 rpm | 0,375 segundos | ~50% |
 | 4095 | 150 rpm | 0,2 segundos | 100% (Acelerador a fondo) |
+
+El tiempo de conmutación de colores es la duración de cada paso de la secuencia: $T_{paso} = 30000 / \text{rpm}$ ms (medio giro del cigüeñal). El ciclo completo de 4 pasos equivale a 2 vueltas del motor.
 
 #### Falla de la secuencia:
 * Se simula una falla mecánica o electrónica mediante un pulsador conectado a una **interrupción externa (PINT)**. Ante su detección, se aborta la secuencia y se suspende el funcionamiento del circuito.
 
 #### Transmisión:
-* Representada por un segundo motor PAP independiente del motor principal.
-* Su régimen de giro depende de la marcha engranada y del balance entre acelerador y pedal de freno, respetando las relaciones de desmultiplicación.
-* Transiciones de cambio gestionadas por software de forma secuencial y suave para proteger el motor y simular una transmisión automática automotriz.
-* Pulsador selector para simular la selectora de marchas (marcha atrás, punto muerto o marcha hacia adelante).
-* Control estricto del orden secuencial: **R — N — 1 — 2 — 3 — 4**.
+* Representada por un segundo motor PAP independiente del motor principal, que simula una **caja automática de 4 marchas**.
+* **Selectora R — N — D**, manejada con los pulsadores de marcha (subir / bajar), en orden estricto R ↔ N ↔ D. Las marchas 1 a 4 dentro de D las elige el software.
+* El giro de la transmisión depende de la marcha engranada:
+
+  $$\text{rpm}_{transmisión} = \frac{\text{rpm}_{motor}}{\text{relación}_{marcha}}$$
+
+  Con relación mayor que 1 (primeras marchas) la transmisión gira más lento que el motor; con relación menor que 1 (cuarta, *overdrive*) gira más rápido.
+
+##### Tabla de relaciones de desmultiplicación
+
+| Marcha | Relación | Motor | Transmisión |
+| :---: | :---: | :---: | :---: |
+| R | 3,0 (sentido inverso) | 15 → 150 rpm | 5 → 50 rpm |
+| N | desacoplada | libre | se detiene |
+| 1 | 3,0 | 15 → 135 rpm | 5 → 45 rpm |
+| 2 | 1,8 | 75 → 135 rpm | 45 → 75 rpm |
+| 3 | 1,2 | 90 → 135 rpm | 75 → 112 rpm |
+| 4 | 0,8 | 90 → 150 rpm | 112 → 187 rpm |
+
+El alcance de la transmisión (≈ 5 a 190 rpm, de 270 a 10 000 pasos/s con micropasos 1/16) queda dentro de lo que el motor 17HS2408 mueve sin carga a 12 V. Si a máxima velocidad pierde pasos, la relación de 4.ª se lleva a 1,0 (tope de 150 rpm).
+
+##### Cambios automáticos (en D)
+* **Continuidad:** al cambiar de marcha, la velocidad de la transmisión no salta; lo que salta es el régimen del motor, como la aguja del tacómetro en un auto real:
+
+  $$\text{rpm}_{motor\,nueva} = \text{rpm}_{motor} \times \frac{\text{relación}_{nueva}}{\text{relación}_{anterior}}$$
+
+  Después del salto, la rampa del motor vuelve a llevarlo hacia el valor que pide el acelerador. Así los cambios son suaves y secuenciales.
+* **Subir de marcha:** cuando el motor alcanza **75 rpm o el 90 % del régimen pedido por el acelerador** (el mayor de los dos), salvo en 4.ª. Con el pedal a fondo sube a 135 rpm; con el pedal a la mitad, a 75 rpm; con el pedal suave (por debajo de 75 rpm pedidas) se queda en 1.ª.
+* **Bajar de marcha:** cuando el motor cae por debajo de **40 rpm** (por freno o al soltar el acelerador), salvo en 1.ª. No se baja si el motor quedaría por encima de 150 rpm.
+* **Histéresis:** después de subir, el motor queda en al menos 45 rpm (por encima de 40); después de bajar, queda entre 60 y 67 rpm (por debajo de 75). Así no se producen cambios repetidos de ida y vuelta.
+* **Ejemplo, acelerador a fondo:** motor 15 → 135 rpm en 1.ª; pasa a 2.ª y cae a 81; sube a 135; pasa a 3.ª y cae a 90; sube a 135; pasa a 4.ª y cae a 90; sube a 150. La transmisión sube 5 → 45 → 75 → 112 → 187 rpm sin escalones.
+
+##### Selectora y casos especiales
+* **N (punto muerto):** la transmisión se desacopla y frena hasta detenerse con su propia rampa; el motor sigue al acelerador sin mover la transmisión.
+* **R (marcha atrás):** solo se entra desde N y con la transmisión detenida. Usa la relación de 1.ª con el sentido de giro invertido y no hace cambios automáticos.
+* **Velocidad crucero:** solo en 4.ª, como se indica en la sección del motor.
+* **Velocidad del vehículo** (LCD y tablero): se obtiene de las rpm de la transmisión con un factor fijo. Con una rueda virtual de 2 m de circunferencia: km/h = rpm × 0,12 (a 187 rpm, ≈ 22 km/h).
 
 #### Display LCD:
 El display alfanumérico LCD refleja la siguiente información:
@@ -345,9 +291,9 @@ El display alfanumérico LCD refleja la siguiente información:
 
 #### Circuito (versión inicial)
 
-Esquema de conexiones y pineado desarrollado en KiCad EDA (versión 9.0.6):
+Diagrama en bloques de la hoja principal del esquemático (KiCad EDA 9.0.6): cada bloque es una hoja del circuito y las líneas son las señales que la conectan con la LPC845-BRK. El detalle de cada hoja está en el repositorio del CAD.
 
-![Circuito Esquemático KiCad](images/08_circuito_kicad.png)
+![Circuito en bloques - KiCad](images/08_circuito_bloques.png)
 
 #### Enlace a hojas de datos
 
