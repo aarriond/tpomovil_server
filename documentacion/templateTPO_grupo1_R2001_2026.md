@@ -130,6 +130,42 @@ Control de estados `APAGADO`, `EN_MARCHA` y `FALLA`.
 
 ![FSM Sistema General](images/02_fsm_general.png)
 
+Es la máquina principal: es la única que enciende y apaga el auto. Las demás máquinas no apagan por su cuenta; informan la condición (combustible vacío, falla) y reaccionan a `s_autoEnMarcha`.
+
+**Enlace con el tablero (UI):** la inicialización establece el enlace Bluetooth con el tablero, que es necesario para arrancar y apagar el auto. Si la conexión se pierde con el auto en marcha, el microcontrolador no lo detecta ni cambia su comportamiento: el auto continúa funcionando hasta que el tablero se reconecte y ordene el apagado, o hasta que se agote el combustible o se detecte una falla. La pérdida de conexión se registra solo del lado del tablero.
+
+**Convención de nombres:** `s_` evento, `e_<nombre>` evento de vencimiento del temporizador `t_<nombre>`, `m_` acción, `t_<nombre>_<tiempo>_<unidad>` arranque del temporizador (`S` = segundos) y `t_<nombre>_<tiempo>_stop` su detención (generada automáticamente), MAYÚSCULAS = variable.
+
+**Eventos**
+
+| Evento | Origen | Significado |
+| :--- | :--- | :--- |
+| `s_ordenEncendido` | Tablero (UI) | Pulsación del botón *Encender*. Es un evento de un solo ciclo: se descarta después de cada evaluación de la FSM, haya o no transición. Así, una orden rechazada (auto no listo) no queda pendiente ni arranca el auto más tarde. |
+| `s_ordenApagado` | Tablero (UI) | Pulsación del botón *Apagar*. Se descarta igual que `s_ordenEncendido`. |
+| `s_isReadyArranque` | Calculado | Verdadero si se cumplen todas las condiciones de arranque: el tanque no está vacío (`MEDIDA > 0`), no está sobrellenado (`MEDIDA <= 100`), no hay error de medición, no hay una falla de combustión activa (pulsador de falla liberado) y la selectora está en N. |
+| `s_combustibleVacio` | MedidorCombustible | El nivel llegó a 0 con el auto en marcha (`m_avisarVacio()`). |
+| `s_errorDetectado` | Motor / MedidorCombustible | Otra máquina detectó una falla. La máquina que lo genera carga antes el código en `CODIGOFALLA`, solo si está en 0: mientras dura `FALLA` se mantiene la primera falla y las siguientes se ignoran. |
+| `e_displayError` | Temporizador | Vencimiento de `t_displayError_005_S` (5 s en `FALLA`). |
+
+**Acciones**
+
+| Acción | Efecto |
+| :--- | :--- |
+| `m_inicializarAuto()` | Estado inicial: `s_autoEnMarcha = 0`, `CODIGOFALLA = 0` (sin falla), selectora en N, descarta órdenes pendientes y deja el LCD en reposo. |
+| `m_arrancar()` | `s_autoEnMarcha = 1`. Con esto el motor pasa a ralentí, la caja a `NEUTRO` y el medidor de combustible comienza a medir. |
+| `m_avisarNoListo()` | Arranque rechazado (`s_ordenEncendido` con `s_isReadyArranque` falso): informa en el LCD y en el tablero la condición que lo impide (sin combustible, sobrellenado, error de medición o falla activa). El auto sigue en `APAGADO`. |
+| `m_apagar()` | `s_autoEnMarcha = 0` y la selectora vuelve a N. Con esto se detienen el motor y la secuencia de cilindros, y la caja pasa a `APAGADA`. Con el auto apagado los pulsadores de la selectora no actúan, por lo que el próximo arranque siempre parte de N. |
+| `m_displayError()` | Muestra `CODIGOFALLA` en el LCD y lo envía al tablero. |
+| `m_borrarError()` | Al salir de `FALLA`: borra el código del LCD y del tablero y deja `CODIGOFALLA = 0`. |
+| `t_displayError_005_S()` | Arranca el temporizador de 5 s que mantiene el auto en `FALLA`; al vencer genera `e_displayError`. |
+
+**Códigos de falla (`CODIGOFALLA`)**
+
+| Código | Falla | Generada por |
+| :---: | :--- | :--- |
+| `E01` | Interrupción de la secuencia de combustión (pulsador PINT) | Motor |
+| `E02` | Error de medición del nivel de combustible | MedidorCombustible |
+
 #### 2. FSM Tanque de Combustible y Bomba
 Control de estados `BOMBA_APAGADA`, `MIDIENDO`, `RESERVA`, `CARGADO` y `ERROR_MEDICION`.
 
@@ -161,7 +197,7 @@ Propuesta de distribución del panel de instrumentos (tablero virtual) con vincu
 * Un recipiente que mide el nivel de líquido utilizando el sensor de ultrasonido **HC-SR04**.
 * El nivel se envía a la interfaz gráfica en tiempo real.
 * El nivel de líquido se irá drenando del recipiente para reproducir la baja de nivel.
-* Mientras el auto esté encendido, un aumento de nivel indica una falla en la medición, ya que se asume que el tanque está sellado. Emitir alerta y apagar el auto al estar detenido. Se aplican criteros para evitar que el incremento de nivel sea causado por ruido.
+* Mientras el auto esté encendido, un aumento de nivel indica una falla en la medición, ya que se asume que el tanque está sellado. Emitir alerta (código `E02`) y apagar el auto de inmediato. Se aplican criteros para evitar que el incremento de nivel sea causado por ruido.
 * Se establecen 4 niveles principales:
   * **Sobrellenado:** Alerta por rebasado - el auto no debe arrancar.
   * **Cargado:** Funcionamiento normal del vehículo.

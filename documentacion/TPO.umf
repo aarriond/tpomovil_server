@@ -4,7 +4,7 @@
         <nombre>TPO</nombre>
         <autores>Grupo1</autores>
         <creacion>07-06-2024 11:27:56</creacion>
-        <modificacion>17-11-2026 10:12:25</modificacion>
+        <modificacion>24-11-2026 19:58:25</modificacion>
         <carpeta>C:/Users/alesc/tpomovil_server/documentacion</carpeta>
     </general>
     <configuracion>
@@ -42,8 +42,15 @@
                         <idAcciones>m_arrancar()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
                         <midPos>-659.4,-564.2</midPos>
-                        <textPos>-131,-52</textPos>
+                        <textPos>-129,-52</textPos>
                     </tr0>
+                    <tr1>
+                        <idEvento>s_ordenEncendido &amp;&amp; !s_isReadyArranque</idEvento>
+                        <idAcciones>m_avisarNoListo()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-962,-510</midPos>
+                        <textPos>-251,14</textPos>
+                    </tr1>
                 </transiciones>
             </estado0>
             <estado1>
@@ -58,7 +65,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_ordenApagado || s_combustibleVacio</idEvento>
+                        <idEvento>!s_errorDetectado &amp;&amp; (s_ordenApagado || s_combustibleVacio)</idEvento>
                         <idAcciones>m_apagar()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
                         <midPos>-659.6,-484.8</midPos>
@@ -85,8 +92,8 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_displayError</idEvento>
-                        <idAcciones></idAcciones>
+                        <idEvento>e_displayError</idEvento>
+                        <idAcciones>m_borrarError()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
                         <midPos>-790.1,-388.7</midPos>
                         <textPos>-157,-3</textPos>
@@ -116,7 +123,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor</idEvento>
+                        <idEvento>s_autoEnMarcha</idEvento>
                         <idAcciones>m_recibirNivelCombustible(),m_avisarReserva()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-323.6,-219.4</midPos>
@@ -136,7 +143,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor</idEvento>
+                        <idEvento>s_autoEnMarcha</idEvento>
                         <idAcciones>m_recibirNivelCombustible()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-888,-235</midPos>
@@ -170,7 +177,7 @@
                         <textPos>184,61</textPos>
                     </tr1>
                     <tr2>
-                        <idEvento>(s_encendidoMotor &amp;&amp; MEDIDA == 0) || !s_encendidoMotor</idEvento>
+                        <idEvento>(s_autoEnMarcha &amp;&amp; MEDIDA == 0) || !s_autoEnMarcha</idEvento>
                         <idAcciones>m_apagarMotor(),m_avisarVacio()</idAcciones>
                         <idProxEstado>estado3</idProxEstado>
                         <midPos>-509,-515</midPos>
@@ -224,14 +231,14 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor</idEvento>
+                        <idEvento>s_autoEnMarcha</idEvento>
                         <idAcciones>ERRORMEDICION = 0</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-775.6,-471</midPos>
                         <textPos>-62,5</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>!s_encendidoMotor</idEvento>
+                        <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones></idAcciones>
                         <idProxEstado>estado3</idProxEstado>
                         <midPos>-805.7,-621.5</midPos>
@@ -262,7 +269,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor</idEvento>
+                        <idEvento>s_autoEnMarcha</idEvento>
                         <idAcciones>m_admision(),t_timerRalenti_500_D()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
                         <midPos>-880,-530</midPos>
@@ -421,7 +428,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor</idEvento>
+                        <idEvento>s_autoEnMarcha</idEvento>
                         <idAcciones>m_desconectar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-470,-470</midPos>
@@ -441,14 +448,14 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_puntoMuerto || !s_encendidoMotor</idEvento>
+                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
                         <idAcciones>m_desconectar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-690,-430</midPos>
                         <textPos>-60,15</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_encendidoMotor &amp;&amp; s_segundaVelocidad</idEvento>
+                        <idEvento>s_autoEnMarcha &amp;&amp; s_segundaVelocidad</idEvento>
                         <idAcciones>m_girarSegundaVelocidad()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-860,-440</midPos>
@@ -468,21 +475,21 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_puntoMuerto || !s_encendidoMotor</idEvento>
+                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
                         <idAcciones>m_desconectar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-680,-345</midPos>
                         <textPos>-90,15</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_encendidoMotor &amp;&amp; s_primeraVelocidad</idEvento>
+                        <idEvento>s_autoEnMarcha &amp;&amp; s_primeraVelocidad</idEvento>
                         <idAcciones>m_girarPrimeraVelocidad()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
                         <midPos>-900,-440</midPos>
                         <textPos>-250,-10</textPos>
                     </tr1>
                     <tr2>
-                        <idEvento>s_encendidoMotor &amp;&amp; s_terceraVelocidad</idEvento>
+                        <idEvento>s_autoEnMarcha &amp;&amp; s_terceraVelocidad</idEvento>
                         <idAcciones>m_girarTerceraVelocidad()</idAcciones>
                         <idProxEstado>estado3</idProxEstado>
                         <midPos>-860,-260</midPos>
@@ -502,21 +509,21 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor &amp;&amp; s_segundaVelocidad</idEvento>
+                        <idEvento>s_autoEnMarcha &amp;&amp; s_segundaVelocidad</idEvento>
                         <idAcciones>m_girarSegundaVelocidad()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-900,-260</midPos>
                         <textPos>-250,-10</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_encendidoMotor &amp;&amp; s_cuartaVelocidad</idEvento>
+                        <idEvento>s_autoEnMarcha &amp;&amp; s_cuartaVelocidad</idEvento>
                         <idAcciones>m_girarCuartaVelocidad()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
                         <midPos>-869.3,-88.9</midPos>
                         <textPos>42,-16</textPos>
                     </tr1>
                     <tr2>
-                        <idEvento>s_puntoMuerto || !s_encendidoMotor</idEvento>
+                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
                         <idAcciones>m_desconectar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-650,-255</midPos>
@@ -536,7 +543,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_puntoMuerto || !s_encendidoMotor</idEvento>
+                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
                         <idAcciones>m_desconectar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-260,-430</midPos>
@@ -556,14 +563,14 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor &amp;&amp; s_terceraVelocidad</idEvento>
+                        <idEvento>s_autoEnMarcha &amp;&amp; s_terceraVelocidad</idEvento>
                         <idAcciones>m_girarTerceraVelocidad()</idAcciones>
                         <idProxEstado>estado3</idProxEstado>
                         <midPos>-899.7,-89.1</midPos>
                         <textPos>-300,-11</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_puntoMuerto || !s_encendidoMotor</idEvento>
+                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
                         <idAcciones>m_desconectar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-580,-160</midPos>
@@ -583,21 +590,21 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>!s_encendidoMotor</idEvento>
+                        <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones>m_apagarCaja()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
                         <midPos>-510,-470</midPos>
                         <textPos>-160,0</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_encendidoMotor &amp;&amp; s_primeraVelocidad</idEvento>
+                        <idEvento>s_autoEnMarcha &amp;&amp; s_primeraVelocidad</idEvento>
                         <idAcciones>m_girarPrimeraVelocidad()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
                         <midPos>-700,-500</midPos>
                         <textPos>-60,-30</textPos>
                     </tr1>
                     <tr2>
-                        <idEvento>s_reversa &amp;&amp; s_encendidoMotor</idEvento>
+                        <idEvento>s_reversa &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_marchaAtras()</idAcciones>
                         <idProxEstado>estado4</idProxEstado>
                         <midPos>-320,-500</midPos>
@@ -608,53 +615,54 @@
         </maquina3>
     </maquinas>
     <eventos>
-        <ev0>s_encendidoMotor</ev0>
+        <ev0>s_autoEnMarcha</ev0>
         <ev1>s_combustibleVacio</ev1>
-        <ev2>s_apagadoMotor</ev2>
-        <ev3>s_etapaAdmision</ev3>
-        <ev4>s_verificacionEncendido</ev4>
-        <ev5>s_errorDetectado</ev5>
-        <ev6>s_displayError</ev6>
-        <ev7>s_etapaCompresion</ev7>
-        <ev8>s_etapaExplosion</ev8>
-        <ev9>s_etapaEscape</ev9>
-        <ev10>s_interrupcionSecuencia</ev10>
-        <ev11>s_reversa</ev11>
-        <ev12>s_puntoMuerto</ev12>
-        <ev13>s_primeraVelocidad</ev13>
-        <ev14>s_segundaVelocidad</ev14>
-        <ev15>s_terceraVelocidad</ev15>
-        <ev16>s_cuartaVelocidad</ev16>
-        <ev17>s_ordenEncendido</ev17>
-        <ev18>s_ordenApagado</ev18>
-        <ev19>s_isReadyArranque</ev19>
+        <ev2>s_etapaAdmision</ev2>
+        <ev3>s_verificacionEncendido</ev3>
+        <ev4>s_errorDetectado</ev4>
+        <ev5>e_displayError</ev5>
+        <ev6>s_etapaCompresion</ev6>
+        <ev7>s_etapaExplosion</ev7>
+        <ev8>s_etapaEscape</ev8>
+        <ev9>s_interrupcionSecuencia</ev9>
+        <ev10>s_reversa</ev10>
+        <ev11>s_puntoMuerto</ev11>
+        <ev12>s_primeraVelocidad</ev12>
+        <ev13>s_segundaVelocidad</ev13>
+        <ev14>s_terceraVelocidad</ev14>
+        <ev15>s_cuartaVelocidad</ev15>
+        <ev16>s_ordenEncendido</ev16>
+        <ev17>s_ordenApagado</ev17>
+        <ev18>s_isReadyArranque</ev18>
     </eventos>
     <acciones>
-        <acc0>m_encenderMotor()</acc0>
-        <acc1>m_apagarMotor()</acc1>
-        <acc2>m_avisarReserva()</acc2>
-        <acc3>m_recibirNivelCombustible()</acc3>
-        <acc4>m_avisarVacio()</acc4>
-        <acc5>m_avisarErrorMedicion()</acc5>
-        <acc6>t_displayError_005_S()</acc6>
-        <acc7>t_displayError_005_stop()</acc7>
-        <acc8>m_displayError()</acc8>
-        <acc9>m_admision()</acc9>
-        <acc10>t_timerRalenti_500_D()</acc10>
-        <acc11>m_apagarCaja()</acc11>
-        <acc12>m_marchaAtras()</acc12>
-        <acc13>m_girarPrimeraVelocidad()</acc13>
-        <acc14>m_girarSegundaVelocidad()</acc14>
-        <acc15>m_girarTerceraVelocidad()</acc15>
-        <acc16>m_desconectar()</acc16>
-        <acc17>m_girarCuartaVelocidad()</acc17>
-        <acc18>m_arrancar()</acc18>
-        <acc19>m_apagar()</acc19>
-        <acc20>m_inicializarAuto()</acc20>
+        <acc0>m_apagarMotor()</acc0>
+        <acc1>m_avisarReserva()</acc1>
+        <acc2>m_recibirNivelCombustible()</acc2>
+        <acc3>m_avisarVacio()</acc3>
+        <acc4>m_avisarErrorMedicion()</acc4>
+        <acc5>t_displayError_005_S()</acc5>
+        <acc6>t_displayError_005_stop()</acc6>
+        <acc7>m_displayError()</acc7>
+        <acc8>m_admision()</acc8>
+        <acc9>t_timerRalenti_500_D()</acc9>
+        <acc10>m_apagarCaja()</acc10>
+        <acc11>m_marchaAtras()</acc11>
+        <acc12>m_girarPrimeraVelocidad()</acc12>
+        <acc13>m_girarSegundaVelocidad()</acc13>
+        <acc14>m_girarTerceraVelocidad()</acc14>
+        <acc15>m_desconectar()</acc15>
+        <acc16>m_girarCuartaVelocidad()</acc16>
+        <acc17>m_arrancar()</acc17>
+        <acc18>m_apagar()</acc18>
+        <acc19>m_inicializarAuto()</acc19>
+        <acc20>m_borrarError()</acc20>
+        <acc21>m_avisarNoListo()</acc21>
     </acciones>
     <variables>
         <var0>MEDIDA</var0>
         <var1>ERRORMEDICION</var1>
+        <var2>CODIGOFALLA</var2>
     </variables>
     <constantes>
         <cons0>TRUE,1</cons0>
