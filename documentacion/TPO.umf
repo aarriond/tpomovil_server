@@ -4,8 +4,8 @@
         <nombre>TPO</nombre>
         <autores>Grupo1</autores>
         <creacion>07-06-2024 11:27:56</creacion>
-        <modificacion>14-11-2026 20:14:32</modificacion>
-        <carpeta>D:/DescargasLocales/Repositorios/tpomovil_server/documentacion</carpeta>
+        <modificacion>17-11-2026 10:12:25</modificacion>
+        <carpeta>C:/Users/alesc/tpomovil_server/documentacion</carpeta>
     </general>
     <configuracion>
         <hardware/>
@@ -19,12 +19,12 @@
         <maquina0>
             <nombre>Auto</nombre>
             <estadoInicial>
-                <pos_x>-953</pos_x>
-                <pos_y>-597.5</pos_y>
-                <idAcciones>m_apagarMotor()</idAcciones>
+                <pos_x>-992</pos_x>
+                <pos_y>-674.5</pos_y>
+                <idAcciones>m_inicializarAuto()</idAcciones>
                 <idProxEstado>estado0</idProxEstado>
-                <midPos>-926.4,-577.2</midPos>
-                <textPos>0,-23</textPos>
+                <midPos>-971,-600</midPos>
+                <textPos>-135,10</textPos>
             </estadoInicial>
             <estado0>
                 <diagrama>
@@ -38,11 +38,11 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_encendidoMotor &amp;&amp; !s_combustibleVacio</idEvento>
-                        <idAcciones>m_encenderMotor()</idAcciones>
+                        <idEvento>s_ordenEncendido &amp;&amp; s_isReadyArranque</idEvento>
+                        <idAcciones>m_arrancar()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
                         <midPos>-659.4,-564.2</midPos>
-                        <textPos>0,-38</textPos>
+                        <textPos>-131,-52</textPos>
                     </tr0>
                 </transiciones>
             </estado0>
@@ -58,18 +58,18 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_combustibleVacio || s_apagadoMotor</idEvento>
-                        <idAcciones>m_apagarMotor()</idAcciones>
+                        <idEvento>s_ordenApagado || s_combustibleVacio</idEvento>
+                        <idAcciones>m_apagar()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
                         <midPos>-659.6,-484.8</midPos>
-                        <textPos>-274,0</textPos>
+                        <textPos>-140,8</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>s_errorDetectado</idEvento>
-                        <idAcciones>t_displayError_005_S(),m_displayError()</idAcciones>
+                        <idAcciones>t_displayError_005_S(),m_displayError(),m_apagar()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-544.5,-385.1</midPos>
-                        <textPos>0,0</textPos>
+                        <textPos>6,7</textPos>
                     </tr1>
                 </transiciones>
             </estado1>
@@ -86,10 +86,10 @@
                 <transiciones>
                     <tr0>
                         <idEvento>s_displayError</idEvento>
-                        <idAcciones>m_apagarMotor()</idAcciones>
+                        <idAcciones></idAcciones>
                         <idProxEstado>estado0</idProxEstado>
                         <midPos>-790.1,-388.7</midPos>
-                        <textPos>-120,0</textPos>
+                        <textPos>-157,-3</textPos>
                     </tr0>
                 </transiciones>
             </estado2>
@@ -625,6 +625,9 @@
         <ev14>s_segundaVelocidad</ev14>
         <ev15>s_terceraVelocidad</ev15>
         <ev16>s_cuartaVelocidad</ev16>
+        <ev17>s_ordenEncendido</ev17>
+        <ev18>s_ordenApagado</ev18>
+        <ev19>s_isReadyArranque</ev19>
     </eventos>
     <acciones>
         <acc0>m_encenderMotor()</acc0>
@@ -645,6 +648,9 @@
         <acc15>m_girarTerceraVelocidad()</acc15>
         <acc16>m_desconectar()</acc16>
         <acc17>m_girarCuartaVelocidad()</acc17>
+        <acc18>m_arrancar()</acc18>
+        <acc19>m_apagar()</acc19>
+        <acc20>m_inicializarAuto()</acc20>
     </acciones>
     <variables>
         <var0>MEDIDA</var0>
