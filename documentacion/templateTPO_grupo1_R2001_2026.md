@@ -177,7 +177,7 @@ Cada estado es un nivel del tanque. La máquina no mide: el módulo del HC-SR04 
 
 * Desde `SIN_MEDIDA` se pasa al nivel que corresponda con la primera lectura válida.
 * Entre niveles solo se pasa al vecino (`SOBRELLENADO` ↔ `CARGADO` ↔ `RESERVA` ↔ `VACIO`), con histéresis para que el ruido de la medición no haga oscilar el estado. Una recarga desde `VACIO` pasa por `RESERVA` antes de llegar a `CARGADO`.
-* Con el auto encendido, una anomalía en `CARGADO` o `RESERVA` lleva a `ERROR_MEDICION`. Desde `ERROR_MEDICION`, al apagarse el auto se vuelve a `SIN_MEDIDA`, de modo que el próximo arranque parte de una medición nueva. Los demás niveles se mantienen con el auto apagado, porque la medición continúa.
+* Con el auto encendido, una anomalía en `CARGADO` o `RESERVA` lleva a `ERROR_MEDICION`. La condición de auto encendido figura en la transición (`s_nivelAnomalo && s_autoEnMarcha`) y no solo dentro del evento: así, con el auto apagado, volver de `ERROR_MEDICION` a un nivel no puede llevar de nuevo a `ERROR_MEDICION`. Desde `ERROR_MEDICION`, al apagarse el auto se vuelve a `SIN_MEDIDA` y se descarta la medición anterior (`m_reiniciarMedicion()`), de modo que el nivel se vuelve a clasificar con lecturas nuevas y no con el valor tomado durante la anomalía. Los demás niveles se mantienen con el auto apagado, porque la medición continúa.
 
 **Umbrales (`MEDIDA` en % del tanque; 100 % = marca de lleno)**
 
@@ -192,7 +192,7 @@ Cada estado es un nivel del tanque. La máquina no mide: el módulo del HC-SR04 
 
 | Evento | Origen | Significado |
 | :--- | :--- | :--- |
-| `s_nivelAnomalo` | Módulo HC-SR04 | Con el auto en marcha, 5 lecturas consecutivas en las que el nivel supera en más de 3 puntos porcentuales al mínimo registrado desde el arranque (el tanque está sellado y no puede subir), o en las que la lectura es inválida (sin eco o fuera de rango). Una lectura normal reinicia la cuenta, así que el ruido aislado no genera la falla. |
+| `s_nivelAnomalo` | Módulo HC-SR04 | Con el auto en marcha, 5 lecturas consecutivas en las que el nivel supera en más de 3 puntos porcentuales al mínimo registrado desde el arranque (el tanque está sellado y no puede subir), o en las que la lectura es inválida (sin eco o fuera de rango). Una lectura normal reinicia la cuenta, así que el ruido aislado no genera la falla. No queda retenido: deja de ser verdadero solo, porque la cuenta y el mínimo se reinician al arrancar el auto y con `m_reiniciarMedicion()`. |
 | `s_autoEnMarcha` | FSM Auto | Ver FSM Auto. |
 
 **Acciones**
@@ -200,13 +200,14 @@ Cada estado es un nivel del tanque. La máquina no mide: el módulo del HC-SR04 
 | Acción | Efecto |
 | :--- | :--- |
 | `m_informarNivel()` | Envía al tablero y al LCD el nivel actual. El tablero muestra el aviso que corresponde mientras dure el estado: sobrellenado, reserva o vacío. |
+| `m_reiniciarMedicion()` | Pide al módulo del HC-SR04 que descarte la medición: deja `MEDIDA` en -1 y reinicia el filtro y la detección de anomalías (cuenta de lecturas anómalas y mínimo registrado), de modo que el próximo valor y el próximo `s_nivelAnomalo` salgan solo de lecturas nuevas. Se ejecuta al iniciar y al volver de `ERROR_MEDICION` a `SIN_MEDIDA`. La máquina no escribe `MEDIDA` directamente. |
 | `m_avisarErrorMedicion()` | Si `CODIGOFALLA` es 0 lo carga con `E02`, con lo que `s_errorDetectado` pasa a verdadero. |
 
 **Variables**
 
 | Variable | Significado |
 | :--- | :--- |
-| `MEDIDA` | Nivel filtrado en % (0 a más de 100). Vale -1 hasta la primera lectura válida. |
+| `MEDIDA` | Nivel filtrado en % (0 a más de 100). La escribe solo el módulo del HC-SR04; la máquina solo la lee. El módulo la deja en -1 (sin lectura válida todavía) al iniciar y cada vez que la máquina pide `m_reiniciarMedicion()`, y entrega cada lectura válida limitada a 0 como mínimo: una lectura con ruido por debajo de la marca de vacío (por ejemplo -2 %) se informa como 0. Así -1 significa únicamente "sin lectura" y la máquina no queda detenida en `SIN_MEDIDA` con un tanque vacío. La máquina lee `MEDIDA` una sola vez por pasada, para que todas sus condiciones usen el mismo valor aunque el módulo la actualice en medio de la evaluación. |
 
 #### 3. FSM Motor: Secuencia de Combustión de Cilindros (Ciclo Otto de 4 tiempos)
 Control de estados `APAGADO`, `ADMISION`, `COMPRESION`, `EXPLOSION`, `ESCAPE` y `ERROR_COMBUSTION`.

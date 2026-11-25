@@ -4,7 +4,7 @@
         <nombre>TPO</nombre>
         <autores>Grupo1</autores>
         <creacion>07-06-2024 11:27:56</creacion>
-        <modificacion>25-11-2026 00:05:08</modificacion>
+        <modificacion>25-11-2026 00:17:33</modificacion>
         <carpeta>D:/DescargasLocales/Repositorios/tpomovil_server/documentacion</carpeta>
     </general>
     <configuracion>
@@ -106,7 +106,7 @@
             <estadoInicial>
                 <pos_x>-625</pos_x>
                 <pos_y>-720</pos_y>
-                <idAcciones>MEDIDA = -1</idAcciones>
+                <idAcciones>m_reiniciarMedicion()</idAcciones>
                 <idProxEstado>estado0</idProxEstado>
                 <midPos>-625,-660</midPos>
                 <textPos>13,-37</textPos>
@@ -184,7 +184,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_nivelAnomalo</idEvento>
+                        <idEvento>s_nivelAnomalo &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_avisarErrorMedicion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
                         <midPos>-690,-300</midPos>
@@ -218,7 +218,7 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_nivelAnomalo</idEvento>
+                        <idEvento>s_nivelAnomalo &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_avisarErrorMedicion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
                         <midPos>-560,-300</midPos>
@@ -273,7 +273,7 @@
                 <transiciones>
                     <tr0>
                         <idEvento>!s_autoEnMarcha</idEvento>
-                        <idAcciones></idAcciones>
+                        <idAcciones>m_reiniciarMedicion()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
                         <midPos>-200,-300</midPos>
                         <textPos>10,0</textPos>
@@ -796,6 +796,7 @@
         <acc19>m_bajarMarcha()</acc19>
         <acc20>m_cancelarCrucero()</acc20>
         <acc21>m_activarCrucero()</acc21>
+        <acc22>m_reiniciarMedicion()</acc22>
     </acciones>
     <variables>
         <var0>MEDIDA</var0>
