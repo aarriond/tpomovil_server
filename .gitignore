@@ -43,3 +43,12 @@ TPOmovil/analysis/
 #TPOmovil/.cproject
 #TPOmovil/.project
 #TPOmovil/Transmision LinkServer Debug.launch
+
+# Configuración local de IDEs y asistentes (cada máquina tiene la suya)
+.vscode/
+.idea/
+*.code-workspace
+.claude/settings.json
+.claude/settings.local.json
+CLAUDE.local.md
+.gemini/
