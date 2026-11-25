@@ -211,6 +211,29 @@ Control de estados `APAGADO`, `ADMISION`, `COMPRESION`, `EXPLOSION`, `ESCAPE` y 
 
 ![FSM Secuencia de Combustión](images/04_fsm_secuencia_combustion.png)
 
+Cada estado es el tiempo en que se encuentra el cilindro 1; los otros tres cilindros quedan determinados por la tabla de secuencia de conmutación (ver Secuencia de combustión): `EXPLOSION` = paso 0, `ESCAPE` = paso 1, `ADMISION` = paso 2 y `COMPRESION` = paso 3. El orden de los estados es fijo, por lo que un único evento (`s_finPaso`) avanza la secuencia. La velocidad del motor PAP (acelerador, rampas, velocidad crucero) la controla el módulo del motor en forma continua y no forma parte de esta máquina.
+
+* Al ponerse en marcha el auto se arranca el motor en ralentí y la secuencia comienza en `ADMISION`.
+* En cada tiempo se evalúa primero la falla, luego el apagado del auto y por último el fin del paso, de modo que una falla nunca se pierde por coincidir con otro evento.
+* Ante la interrupción de la secuencia se detienen de inmediato el motor y los LEDs y se informa la falla `E01`. La máquina queda en `ERROR_COMBUSTION` hasta que la FSM Auto apaga el auto.
+
+**Eventos**
+
+| Evento | Origen | Significado |
+| :--- | :--- | :--- |
+| `s_finPaso` | SysTick | Transcurrió el tiempo de un paso de la secuencia: $T_{paso} = 30000 / 	ext{rpm}$ ms. |
+| `s_interrupcionSecuencia` | Pulsador de falla (PINT) | Se presionó el pulsador que simula la falla mecánica o electrónica. |
+| `s_autoEnMarcha` | FSM Auto | Ver FSM Auto. |
+
+**Acciones**
+
+| Acción | Efecto |
+| :--- | :--- |
+| `m_arrancarMotor()` | Habilita el motor PAP en ralentí (15 rpm), arranca la temporización de pasos y carga en los LEDs el paso 2 (`ADMISION`). |
+| `m_avanzarPaso()` | Carga en los LEDs el paso siguiente de la tabla de secuencia. |
+| `m_detenerMotor()` | Detiene el motor PAP y la temporización de pasos y apaga los LEDs. Solo actúa sobre las salidas de esta máquina; el apagado del auto lo decide la FSM Auto. |
+| `m_avisarFallaCombustion()` | Si `CODIGOFALLA` es 0 lo carga con `E01` y genera `s_errorDetectado`. |
+
 #### 4. FSM Transmisión (Caja automática)
 Control de estados `APAGADA`, `NEUTRO`, `MARCHA_ATRAS`, `PRIMERA_VELOCIDAD`, `SEGUNDA_VELOCIDAD`, `TERCERA_VELOCIDAD` y `CUARTA_VELOCIDAD`. `APAGADA` indica que la caja no es accionable (motor apagado); al encenderse el motor se pasa a `NEUTRO`. Las posiciones de la selectora corresponden a estados: R = `MARCHA_ATRAS`, N = `NEUTRO` y D = cualquiera de las cuatro velocidades, entre las que se pasa automáticamente según el régimen del motor (ver la sección Transmisión). Desde cualquier marcha, el punto muerto o el apagado del motor llevan a `NEUTRO`, y si el motor está apagado se continúa a `APAGADA`.
 
