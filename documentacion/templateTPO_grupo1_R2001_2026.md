@@ -463,6 +463,31 @@ Diagrama en bloques de la hoja principal del esquemático (KiCad EDA 9.0.6): cad
 ### Algoritmos
 * *(Detalles sobre el filtrado del conversor ADC, rampas de aceleración del SCTimer y sincronismo de las FSMs).*
 
+#### Recepción de tramas del tablero (UART)
+No se modela como FSM: es la capa de comunicación y no forma parte del comportamiento del auto. Las decisiones de diseño son:
+
+* **Formato:** `$<CABECERA>,<campos>*<XX>
+`, donde `XX` es el XOR de todos los caracteres entre `$` y `*`, en dos dígitos hexadecimales en mayúscula (como en NMEA). Es el mismo cálculo que usa el tablero. Se acepta `
+` como fin de trama.
+* **Enlace:** 9600 baudios, 8N1 (velocidad de datos por defecto del módulo Bluetooth).
+* **Recepción:** la interrupción de la UART solo guarda cada byte en un buffer circular; el armado y la validación de la trama se hacen en el lazo principal.
+* **Sincronización:** un `$` en cualquier momento inicia una trama nueva y descarta la que estaba a medio recibir. Los bytes que llegan antes de un `$` se ignoran.
+* **Tramas inválidas:** se descartan sin respuesta las tramas con checksum incorrecto o ausente, de más de 32 caracteres, con cabecera desconocida o con campos inválidos (por ejemplo `$CRU,2`). El tablero no reintenta: como su estado se actualiza solo con lo que informa el firmware, una orden perdida se ve en pantalla y se repite a mano.
+* **Trama cortada:** si pasan más de 100 ms entre dos bytes de una misma trama, se descarta lo recibido. A 9600 baudios una trama completa tarda unos 10 ms.
+* **Órdenes:** cada trama válida genera el evento correspondiente (`$PWR,1` → `s_ordenEncendido`, `$PWR,0` → `s_ordenApagado`, `$CRU,1` → `s_activarCrucero`, `$CRU,0` → `s_desactivarCrucero`). Son eventos de una sola pasada: la FSM que los lee los descarta tras evaluarlos.
+* **Transmisión:** los valores continuos (`$VEL`, `$RPM`, `$COMB`) se envían en forma periódica cada 200 ms; los cambios de estado (`$PWR`, `$CRU`, `$MAR`, `$ERR`) se envían en el momento en que ocurren. El envío usa un buffer y la interrupción de la UART, para no detener el lazo principal.
+
+#### Medición del nivel con el HC-SR04
+No se modela como FSM: es la adquisición del dato que clasifica la FSM MedidorCombustible. Las decisiones de diseño son:
+
+* **Período:** una medición cada 100 ms, con el auto encendido o apagado. La hoja de datos pide al menos 60 ms entre disparos para que no se mezclen ecos.
+* **Disparo y eco:** un pulso de 10 µs en TRIG; el ancho del pulso en ECHO se mide con la captura de un temporizador. Distancia en cm = ancho en µs / 58.
+* **Sin eco:** si ECHO no sube dentro de los 5 ms posteriores al disparo, o si dura más de 30 ms (el sensor lo extiende a unos 38 ms cuando no recibe eco), la lectura es inválida.
+* **Calibración:** dos constantes medidas sobre el recipiente real: `D_LLENO` (distancia a la marca de lleno) y `D_VACIO` (distancia al fondo). El nivel es $	ext{MEDIDA} = (D_{VACIO} - d) / (D_{VACIO} - D_{LLENO}) 	imes 100$; por encima de la marca de lleno da más de 100 (sobrellenado).
+* **Fuera de rango:** la lectura es inválida si la distancia es menor que 2 cm (zona ciega del sensor) o mayor que `D_VACIO` + 2 cm. Entre `D_VACIO` y `D_VACIO` + 2 cm se toma como tanque vacío: `MEDIDA` = 0 (ver la limitación a 0 en la tabla de variables de MedidorCombustible).
+* **Filtrado:** solo las lecturas válidas entran a la media móvil exponencial; una lectura inválida no modifica `MEDIDA`.
+* **Anomalías:** con el auto en marcha, cada lectura inválida y cada lectura que supera en más de 3 puntos el mínimo registrado cuentan para `s_nivelAnomalo` (5 seguidas); una lectura normal reinicia la cuenta.
+
 ### Falta de información
 * *(Documentación de pines conflictivos del LPC845, registros o librerías del fabricante).*
 
