@@ -142,8 +142,8 @@ Es la máquina principal: es la única que enciende y apaga el auto. Las demás 
 | :--- | :--- | :--- |
 | `s_ordenEncendido` | Tablero (UI) | Pulsación del botón *Encender*. Es un evento de un solo ciclo: se descarta después de cada evaluación de la FSM, haya o no transición. Así, una orden rechazada (auto no listo) no queda pendiente ni arranca el auto más tarde. |
 | `s_ordenApagado` | Tablero (UI) | Pulsación del botón *Apagar*. Se descarta igual que `s_ordenEncendido`. |
-| `s_isReadyArranque` | Calculado | Verdadero si se cumplen todas las condiciones de arranque: el tanque no está vacío (`MEDIDA > 0`), no está sobrellenado (`MEDIDA <= 100`), no hay error de medición, no hay una falla de combustión activa (pulsador de falla liberado) y la selectora está en N. |
-| `s_combustibleVacio` | MedidorCombustible | El nivel llegó a 0 con el auto en marcha (`m_avisarVacio()`). |
+| `s_isReadyArranque` | Calculado | Verdadero si se cumplen todas las condiciones de arranque: MedidorCombustible está en `CARGADO` o `RESERVA` (hay medición válida, no está vacío ni sobrellenado), no hay una falla de combustión activa (pulsador de falla liberado) y la selectora está en N. |
+| `s_combustibleVacio` | MedidorCombustible | Verdadero mientras MedidorCombustible está en `VACIO`. |
 | `s_errorDetectado` | Motor / MedidorCombustible | Otra máquina detectó una falla. La máquina que lo genera carga antes el código en `CODIGOFALLA`, solo si está en 0: mientras dura `FALLA` se mantiene la primera falla y las siguientes se ignoran. |
 | `e_displayError` | Temporizador | Vencimiento de `t_displayError_005_S` (5 s en `FALLA`). |
 
@@ -166,10 +166,45 @@ Es la máquina principal: es la única que enciende y apaga el auto. Las demás 
 | `E01` | Interrupción de la secuencia de combustión (pulsador PINT) | Motor |
 | `E02` | Error de medición del nivel de combustible | MedidorCombustible |
 
-#### 2. FSM Tanque de Combustible y Bomba
-Control de estados `BOMBA_APAGADA`, `MIDIENDO`, `RESERVA`, `CARGADO` y `ERROR_MEDICION`.
+#### 2. FSM Tanque de Combustible
+Control de estados `SIN_MEDIDA`, `SOBRELLENADO`, `CARGADO`, `RESERVA`, `VACIO` y `ERROR_MEDICION`.
 
 ![FSM Tanque de Combustible](images/03_fsm_tanque_combustible.png)
+
+Cada estado es un nivel del tanque. La máquina no mide: el módulo del HC-SR04 mide en forma periódica, con el auto encendido o apagado, filtra las lecturas y mantiene actualizada `MEDIDA`. La máquina solo clasifica ese valor y detecta la falla de medición. No apaga el auto: el apagado lo decide la FSM Auto a partir de `s_combustibleVacio` y `s_errorDetectado`.
+
+* Desde `SIN_MEDIDA` se pasa al nivel que corresponda con la primera lectura válida.
+* Entre niveles solo se pasa al vecino (`SOBRELLENADO` ↔ `CARGADO` ↔ `RESERVA` ↔ `VACIO`), con histéresis para que el ruido de la medición no haga oscilar el estado. Una recarga desde `VACIO` pasa por `RESERVA` antes de llegar a `CARGADO`.
+* Con el auto encendido, una anomalía en `CARGADO` o `RESERVA` lleva a `ERROR_MEDICION`. Al apagarse el auto se vuelve a `SIN_MEDIDA`, de modo que el próximo arranque parte de una medición nueva.
+
+**Umbrales (`MEDIDA` en % del tanque; 100 % = marca de lleno)**
+
+| Nivel | Se entra con | Se sale con |
+| :--- | :--- | :--- |
+| `SOBRELLENADO` | `MEDIDA > 100` | `MEDIDA <= 95` → `CARGADO` |
+| `CARGADO` | `20 <= MEDIDA <= 100` (desde `SIN_MEDIDA`) | `> 100` → `SOBRELLENADO`; `< 20` → `RESERVA` |
+| `RESERVA` | `MEDIDA < 20` | `>= 25` → `CARGADO`; `<= 0` → `VACIO` |
+| `VACIO` | `MEDIDA <= 0` | `>= 5` → `RESERVA` |
+
+**Eventos**
+
+| Evento | Origen | Significado |
+| :--- | :--- | :--- |
+| `s_nivelAnomalo` | Módulo HC-SR04 | Con el auto en marcha, 5 lecturas consecutivas en las que el nivel supera en más de 3 puntos porcentuales al mínimo registrado desde el arranque (el tanque está sellado y no puede subir), o en las que la lectura es inválida (sin eco o fuera de rango). Una lectura normal reinicia la cuenta, así que el ruido aislado no genera la falla. |
+| `s_autoEnMarcha` | FSM Auto | Ver FSM Auto. |
+
+**Acciones**
+
+| Acción | Efecto |
+| :--- | :--- |
+| `m_informarNivel()` | Envía al tablero y al LCD el nivel actual. El tablero muestra el aviso que corresponde mientras dure el estado: sobrellenado, reserva o vacío. |
+| `m_avisarErrorMedicion()` | Si `CODIGOFALLA` es 0 lo carga con `E02` y genera `s_errorDetectado`. |
+
+**Variables**
+
+| Variable | Significado |
+| :--- | :--- |
+| `MEDIDA` | Nivel filtrado en % (0 a más de 100). Vale -1 hasta la primera lectura válida. |
 
 #### 3. FSM Secuencia de Combustión de Cilindros (Ciclo Otto de 4 tiempos)
 Control de estados `APAGADO`, `ADMISION`, `COMPRESION`, `EXPLOSION`, `ESCAPE` y `ERROR_COMBUSTION`.
