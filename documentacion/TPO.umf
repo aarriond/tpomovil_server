@@ -4,8 +4,8 @@
         <nombre>TPO</nombre>
         <autores>Grupo1</autores>
         <creacion>07-06-2024 11:27:56</creacion>
-        <modificacion>24-11-2026 19:58:25</modificacion>
-        <carpeta>C:/Users/alesc/tpomovil_server/documentacion</carpeta>
+        <modificacion>25-11-2026 00:05:08</modificacion>
+        <carpeta>D:/DescargasLocales/Repositorios/tpomovil_server/documentacion</carpeta>
     </general>
     <configuracion>
         <hardware/>
@@ -109,7 +109,7 @@
                 <idAcciones>MEDIDA = -1</idAcciones>
                 <idProxEstado>estado0</idProxEstado>
                 <midPos>-625,-660</midPos>
-                <textPos>10,0</textPos>
+                <textPos>13,-37</textPos>
             </estadoInicial>
             <estado0>
                 <diagrama>
@@ -284,12 +284,12 @@
         <maquina2>
             <nombre>Motor</nombre>
             <estadoInicial>
-                <pos_x>-608</pos_x>
-                <pos_y>-668.5</pos_y>
+                <pos_x>-567</pos_x>
+                <pos_y>-696.5</pos_y>
                 <idAcciones>m_detenerMotor()</idAcciones>
                 <idProxEstado>estado0</idProxEstado>
                 <midPos>-565,-610</midPos>
-                <textPos>10,0</textPos>
+                <textPos>-136,-23</textPos>
             </estadoInicial>
             <estado0>
                 <diagrama>
@@ -316,8 +316,8 @@
                     <nombre>ADMISION</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-875</pos_x>
-                    <pos_y>-130</pos_y>
+                    <pos_x>-1100</pos_x>
+                    <pos_y>-138</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -327,7 +327,7 @@
                         <idAcciones>m_detenerMotor(),m_avisarFallaCombustion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
                         <midPos>-690,-250</midPos>
-                        <textPos>10,0</textPos>
+                        <textPos>-126,-22</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>!s_autoEnMarcha</idEvento>
@@ -340,7 +340,7 @@
                         <idEvento>s_finPaso</idEvento>
                         <idAcciones>m_avanzarPaso()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
-                        <midPos>-739,-110</midPos>
+                        <midPos>-877,-144</midPos>
                         <textPos>-40,15</textPos>
                     </tr2>
                 </transiciones>
@@ -350,8 +350,8 @@
                     <nombre>COMPRESION</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-603</pos_x>
-                    <pos_y>-130</pos_y>
+                    <pos_x>-643</pos_x>
+                    <pos_y>-142</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -361,14 +361,14 @@
                         <idAcciones>m_detenerMotor(),m_avisarFallaCombustion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
                         <midPos>-554,-250</midPos>
-                        <textPos>10,0</textPos>
+                        <textPos>-61,-1</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
-                        <midPos>-562,-340</midPos>
-                        <textPos>10,0</textPos>
+                        <midPos>-561,-328</midPos>
+                        <textPos>-35,25</textPos>
                     </tr1>
                     <tr2>
                         <idEvento>s_finPaso</idEvento>
@@ -384,7 +384,7 @@
                     <nombre>EXPLOSION</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-304</pos_x>
+                    <pos_x>-305</pos_x>
                     <pos_y>-130</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
@@ -395,7 +395,7 @@
                         <idAcciones>m_detenerMotor(),m_avisarFallaCombustion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
                         <midPos>-404,-250</midPos>
-                        <textPos>10,0</textPos>
+                        <textPos>-43,3</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>!s_autoEnMarcha</idEvento>
@@ -418,8 +418,8 @@
                     <nombre>ESCAPE</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-42</pos_x>
-                    <pos_y>-130</pos_y>
+                    <pos_x>92</pos_x>
+                    <pos_y>-144</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -429,7 +429,7 @@
                         <idAcciones>m_detenerMotor(),m_avisarFallaCombustion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
                         <midPos>-274,-250</midPos>
-                        <textPos>10,0</textPos>
+                        <textPos>10,-1</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>!s_autoEnMarcha</idEvento>
@@ -443,7 +443,7 @@
                         <idAcciones>m_avanzarPaso()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
                         <midPos>-458,20</midPos>
-                        <textPos>-40,15</textPos>
+                        <textPos>-84,5</textPos>
                     </tr2>
                 </transiciones>
             </estado4>
@@ -491,7 +491,7 @@
                 <transiciones>
                     <tr0>
                         <idEvento>s_autoEnMarcha</idEvento>
-                        <idAcciones>m_desconectar()</idAcciones>
+                        <idAcciones>m_desacoplar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-470,-470</midPos>
                         <textPos>10,-10</textPos>
@@ -510,19 +510,26 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
-                        <idAcciones>m_desconectar()</idAcciones>
+                        <idEvento>!s_autoEnMarcha</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-690,-560</midPos>
+                        <textPos>-60,-15</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_bajarSelectora</idEvento>
+                        <idAcciones>m_desacoplar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-690,-430</midPos>
                         <textPos>-60,15</textPos>
-                    </tr0>
-                    <tr1>
-                        <idEvento>s_autoEnMarcha &amp;&amp; s_segundaVelocidad</idEvento>
-                        <idAcciones>m_girarSegundaVelocidad()</idAcciones>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_subirMarcha</idEvento>
+                        <idAcciones>m_subirMarcha()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-860,-440</midPos>
                         <textPos>10,-10</textPos>
-                    </tr1>
+                    </tr2>
                 </transiciones>
             </estado1>
             <estado2>
@@ -537,26 +544,33 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
-                        <idAcciones>m_desconectar()</idAcciones>
+                        <idEvento>!s_autoEnMarcha</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-650,-480</midPos>
+                        <textPos>-40,-10</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_bajarSelectora</idEvento>
+                        <idAcciones>m_desacoplar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-680,-345</midPos>
                         <textPos>-90,15</textPos>
-                    </tr0>
-                    <tr1>
-                        <idEvento>s_autoEnMarcha &amp;&amp; s_primeraVelocidad</idEvento>
-                        <idAcciones>m_girarPrimeraVelocidad()</idAcciones>
-                        <idProxEstado>estado1</idProxEstado>
-                        <midPos>-900,-440</midPos>
-                        <textPos>-250,-10</textPos>
                     </tr1>
                     <tr2>
-                        <idEvento>s_autoEnMarcha &amp;&amp; s_terceraVelocidad</idEvento>
-                        <idAcciones>m_girarTerceraVelocidad()</idAcciones>
+                        <idEvento>s_bajarMarcha</idEvento>
+                        <idAcciones>m_bajarMarcha()</idAcciones>
+                        <idProxEstado>estado1</idProxEstado>
+                        <midPos>-900,-440</midPos>
+                        <textPos>-160,-10</textPos>
+                    </tr2>
+                    <tr3>
+                        <idEvento>s_subirMarcha</idEvento>
+                        <idAcciones>m_subirMarcha()</idAcciones>
                         <idProxEstado>estado3</idProxEstado>
                         <midPos>-860,-260</midPos>
                         <textPos>10,-10</textPos>
-                    </tr2>
+                    </tr3>
                 </transiciones>
             </estado2>
             <estado3>
@@ -571,26 +585,33 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_autoEnMarcha &amp;&amp; s_segundaVelocidad</idEvento>
-                        <idAcciones>m_girarSegundaVelocidad()</idAcciones>
-                        <idProxEstado>estado2</idProxEstado>
-                        <midPos>-900,-260</midPos>
-                        <textPos>-250,-10</textPos>
+                        <idEvento>!s_autoEnMarcha</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-600,-400</midPos>
+                        <textPos>-20,-10</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_autoEnMarcha &amp;&amp; s_cuartaVelocidad</idEvento>
-                        <idAcciones>m_girarCuartaVelocidad()</idAcciones>
-                        <idProxEstado>estado5</idProxEstado>
-                        <midPos>-869.3,-88.9</midPos>
-                        <textPos>42,-16</textPos>
-                    </tr1>
-                    <tr2>
-                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
-                        <idAcciones>m_desconectar()</idAcciones>
+                        <idEvento>s_bajarSelectora</idEvento>
+                        <idAcciones>m_desacoplar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-650,-255</midPos>
                         <textPos>-20,10</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_bajarMarcha</idEvento>
+                        <idAcciones>m_bajarMarcha()</idAcciones>
+                        <idProxEstado>estado2</idProxEstado>
+                        <midPos>-900,-260</midPos>
+                        <textPos>-160,-10</textPos>
                     </tr2>
+                    <tr3>
+                        <idEvento>s_subirMarcha</idEvento>
+                        <idAcciones>m_subirMarcha()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-869.3,-88.9</midPos>
+                        <textPos>42,-16</textPos>
+                    </tr3>
                 </transiciones>
             </estado3>
             <estado4>
@@ -605,12 +626,19 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
-                        <idAcciones>m_desconectar()</idAcciones>
+                        <idEvento>!s_autoEnMarcha</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-300,-580</midPos>
+                        <textPos>-60,-15</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_subirSelectora</idEvento>
+                        <idAcciones>m_desacoplar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-260,-430</midPos>
                         <textPos>10,10</textPos>
-                    </tr0>
+                    </tr1>
                 </transiciones>
             </estado4>
             <estado5>
@@ -625,19 +653,33 @@
                 </diagrama>
                 <transiciones>
                     <tr0>
-                        <idEvento>s_autoEnMarcha &amp;&amp; s_terceraVelocidad</idEvento>
-                        <idAcciones>m_girarTerceraVelocidad()</idAcciones>
-                        <idProxEstado>estado3</idProxEstado>
-                        <midPos>-899.7,-89.1</midPos>
-                        <textPos>-300,-11</textPos>
+                        <idEvento>!s_autoEnMarcha</idEvento>
+                        <idAcciones>m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-560,-300</midPos>
+                        <textPos>10,-10</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_puntoMuerto || !s_autoEnMarcha</idEvento>
-                        <idAcciones>m_desconectar()</idAcciones>
+                        <idEvento>s_bajarSelectora</idEvento>
+                        <idAcciones>m_desacoplar()</idAcciones>
                         <idProxEstado>estado6</idProxEstado>
                         <midPos>-580,-160</midPos>
                         <textPos>10,10</textPos>
                     </tr1>
+                    <tr2>
+                        <idEvento>s_activarCrucero &amp;&amp; s_acelerando</idEvento>
+                        <idAcciones>m_activarCrucero()</idAcciones>
+                        <idProxEstado>estado7</idProxEstado>
+                        <midPos>-860,80</midPos>
+                        <textPos>10,-10</textPos>
+                    </tr2>
+                    <tr3>
+                        <idEvento>s_bajarMarcha</idEvento>
+                        <idAcciones>m_bajarMarcha()</idAcciones>
+                        <idProxEstado>estado3</idProxEstado>
+                        <midPos>-899.7,-89.1</midPos>
+                        <textPos>-300,-11</textPos>
+                    </tr3>
                 </transiciones>
             </estado5>
             <estado6>
@@ -659,21 +701,55 @@
                         <textPos>-160,0</textPos>
                     </tr0>
                     <tr1>
-                        <idEvento>s_autoEnMarcha &amp;&amp; s_primeraVelocidad</idEvento>
-                        <idAcciones>m_girarPrimeraVelocidad()</idAcciones>
+                        <idEvento>s_subirSelectora &amp;&amp; s_cajaDetenida &amp;&amp; s_freno</idEvento>
+                        <idAcciones>m_engranarPrimera()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
                         <midPos>-700,-500</midPos>
                         <textPos>-60,-30</textPos>
                     </tr1>
                     <tr2>
-                        <idEvento>s_reversa &amp;&amp; s_autoEnMarcha</idEvento>
-                        <idAcciones>m_marchaAtras()</idAcciones>
+                        <idEvento>s_bajarSelectora &amp;&amp; s_cajaDetenida &amp;&amp; s_freno</idEvento>
+                        <idAcciones>m_engranarReversa()</idAcciones>
                         <idProxEstado>estado4</idProxEstado>
                         <midPos>-320,-500</midPos>
                         <textPos>-60,-30</textPos>
                     </tr2>
                 </transiciones>
             </estado6>
+            <estado7>
+                <diagrama>
+                    <nombre>CUARTA_CRUCERO</nombre>
+                    <color>#e0ffff</color>
+                    <coment></coment>
+                    <pos_x>-883</pos_x>
+                    <pos_y>160</pos_y>
+                    <ancho>110</ancho>
+                    <alto>65</alto>
+                </diagrama>
+                <transiciones>
+                    <tr0>
+                        <idEvento>!s_autoEnMarcha</idEvento>
+                        <idAcciones>m_cancelarCrucero(),m_apagarCaja()</idAcciones>
+                        <idProxEstado>estado0</idProxEstado>
+                        <midPos>-450,-200</midPos>
+                        <textPos>10,-10</textPos>
+                    </tr0>
+                    <tr1>
+                        <idEvento>s_bajarSelectora</idEvento>
+                        <idAcciones>m_cancelarCrucero(),m_desacoplar()</idAcciones>
+                        <idProxEstado>estado6</idProxEstado>
+                        <midPos>-520,-100</midPos>
+                        <textPos>10,10</textPos>
+                    </tr1>
+                    <tr2>
+                        <idEvento>s_desactivarCrucero || s_freno</idEvento>
+                        <idAcciones>m_cancelarCrucero()</idAcciones>
+                        <idProxEstado>estado5</idProxEstado>
+                        <midPos>-900,80</midPos>
+                        <textPos>-250,-10</textPos>
+                    </tr2>
+                </transiciones>
+            </estado7>
         </maquina3>
     </maquinas>
     <eventos>
@@ -682,17 +758,20 @@
         <ev2>s_errorDetectado</ev2>
         <ev3>e_displayError</ev3>
         <ev4>s_interrupcionSecuencia</ev4>
-        <ev5>s_reversa</ev5>
-        <ev6>s_puntoMuerto</ev6>
-        <ev7>s_primeraVelocidad</ev7>
-        <ev8>s_segundaVelocidad</ev8>
-        <ev9>s_terceraVelocidad</ev9>
-        <ev10>s_cuartaVelocidad</ev10>
-        <ev11>s_ordenEncendido</ev11>
-        <ev12>s_ordenApagado</ev12>
-        <ev13>s_isReadyArranque</ev13>
-        <ev14>s_nivelAnomalo</ev14>
-        <ev15>s_finPaso</ev15>
+        <ev5>s_ordenEncendido</ev5>
+        <ev6>s_ordenApagado</ev6>
+        <ev7>s_isReadyArranque</ev7>
+        <ev8>s_nivelAnomalo</ev8>
+        <ev9>s_finPaso</ev9>
+        <ev10>s_subirSelectora</ev10>
+        <ev11>s_bajarSelectora</ev11>
+        <ev12>s_cajaDetenida</ev12>
+        <ev13>s_subirMarcha</ev13>
+        <ev14>s_bajarMarcha</ev14>
+        <ev15>s_activarCrucero</ev15>
+        <ev16>s_desactivarCrucero</ev16>
+        <ev17>s_freno</ev17>
+        <ev18>s_acelerando</ev18>
     </eventos>
     <acciones>
         <acc0>m_avisarErrorMedicion()</acc0>
@@ -700,22 +779,23 @@
         <acc2>t_displayError_005_stop()</acc2>
         <acc3>m_displayError()</acc3>
         <acc4>m_apagarCaja()</acc4>
-        <acc5>m_marchaAtras()</acc5>
-        <acc6>m_girarPrimeraVelocidad()</acc6>
-        <acc7>m_girarSegundaVelocidad()</acc7>
-        <acc8>m_girarTerceraVelocidad()</acc8>
-        <acc9>m_desconectar()</acc9>
-        <acc10>m_girarCuartaVelocidad()</acc10>
-        <acc11>m_arrancar()</acc11>
-        <acc12>m_apagar()</acc12>
-        <acc13>m_inicializarAuto()</acc13>
-        <acc14>m_borrarError()</acc14>
-        <acc15>m_avisarNoListo()</acc15>
-        <acc16>m_informarNivel()</acc16>
-        <acc17>m_detenerMotor()</acc17>
-        <acc18>m_arrancarMotor()</acc18>
-        <acc19>m_avanzarPaso()</acc19>
-        <acc20>m_avisarFallaCombustion()</acc20>
+        <acc5>m_arrancar()</acc5>
+        <acc6>m_apagar()</acc6>
+        <acc7>m_inicializarAuto()</acc7>
+        <acc8>m_borrarError()</acc8>
+        <acc9>m_avisarNoListo()</acc9>
+        <acc10>m_informarNivel()</acc10>
+        <acc11>m_detenerMotor()</acc11>
+        <acc12>m_arrancarMotor()</acc12>
+        <acc13>m_avanzarPaso()</acc13>
+        <acc14>m_avisarFallaCombustion()</acc14>
+        <acc15>m_desacoplar()</acc15>
+        <acc16>m_engranarPrimera()</acc16>
+        <acc17>m_engranarReversa()</acc17>
+        <acc18>m_subirMarcha()</acc18>
+        <acc19>m_bajarMarcha()</acc19>
+        <acc20>m_cancelarCrucero()</acc20>
+        <acc21>m_activarCrucero()</acc21>
     </acciones>
     <variables>
         <var0>MEDIDA</var0>
