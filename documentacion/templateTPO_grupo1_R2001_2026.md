@@ -86,7 +86,7 @@ Simulación simplificada del funcionamiento de un automóvil usando el microcont
 * **Secuencia de combustión dentro del motor:** Representación visual del ciclo Otto de 4 tiempos y orden de encendido (1-3-4-2) mediante una matriz de 4 LEDs RGB multiplexados temporizados por **SysTick**, sincronizados con el régimen de giro.
 * **Simulación de fallas y seguridad:** Detección de fallas críticas (mecánicas/eléctricas) mediante un pulsador conectado a una **interrupción externa (PINT)** que aborta la secuencia activa y detiene el vehículo.
 * **Display LCD:** Instrumento de cabina encargado de reflejar la velocidad instantánea actual y los códigos/mensajes de fallas operativas del sistema.
-* **Interfaz gráfica (GUI / Tablero virtual):** Tablero de control e instrumentación conectado inalámbricamente vía **Bluetooth (HC-06)**, que permite visualizar tacómetro, velocímetro, nivel de combustible y comandar el encendido global y modo crucero.
+* **Interfaz gráfica (GUI / Tablero virtual):** Tablero de control e instrumentación conectado inalámbricamente vía **Bluetooth (HC-05)**, que permite visualizar tacómetro, velocímetro, nivel de combustible y comandar el encendido global y modo crucero.
 
 ---
 
@@ -99,7 +99,7 @@ Simulación simplificada del funcionamiento de un automóvil usando el microcont
 * Configurar y utilizar el periférico de interrupciones externas (**PINT**) para la detección inmediata de fallas críticas (mecánicas/eléctricas) simuladas mediante pulsador.
 * Gestionar entradas analógicas mediante el conversor **ADC**, implementando algoritmos de filtrado digital (media móvil / EMA) y zonas muertas (*deadbands*) sobre las lecturas de los pedales de aceleración y freno.
 * Generar secuencias de pulsos y temporización precisa mediante **CTimer** y **SysTick** para el gobierno de los actuadores paso a paso (drivers DRV8825) y la multiplexación de la matriz de LEDs RGB de 4 tiempos.
-* Desarrollar una interfaz de comunicación serie asincrónica (**USART**) vinculada al módulo Bluetooth (**HC-06**) para la telemetría bidireccional en tiempo real hacia el tablero virtual.
+* Desarrollar una interfaz de comunicación serie asincrónica (**USART**) vinculada al módulo Bluetooth (**HC-05**) para la telemetría bidireccional en tiempo real hacia el tablero virtual.
 * Controlar un display alfanumérico **LCD 1602** como instrumento de cabina para la visualización de velocidad instantánea y códigos de diagnóstico de fallas.
 
 ### 2.2 Diagramas en bloques
@@ -432,7 +432,7 @@ El display alfanumérico LCD refleja la siguiente información:
 * Sensor de distancia: **HC-SR04** (Ultrasonido)
 * Controladores de motor: Driver bipolar **DRV8825** (2 unidades)
 * Actuadores paso a paso: Motor paso a paso NEMA 17 **17HS2408** (2 unidades)
-* Módulo de comunicación inalámbrica: **HC-06** (Bluetooth UART)
+* Módulo de comunicación inalámbrica: **HC-05** (Bluetooth UART)
 * Interfaz de potencia / shield: **CNC Shield Arduino**
 * Display alfanumérico: **LCD 1602B**
 * Indicadores ópticos: **LED RGB** de cátodo común (4 unidades)
@@ -447,7 +447,7 @@ Diagrama en bloques de la hoja principal del esquemático (KiCad EDA 9.0.6): cad
 #### Enlace a hojas de datos
 
 * [Sensor de ultrasonido HC-SR04](https://www.alldatasheet.com/datasheet-pdf/pdf/1132204/ETC2/HCSR04.html)
-* [Módulo Bluetooth HC-06](https://www.alldatasheet.com/datasheet-pdf/download/1179032/ETC1/HC-06.html)
+* [Módulo Bluetooth HC-05](https://components101.com/sites/default/files/component_datasheet/HC-05%20Datasheet.pdf)
 * [Driver para motor PAP DRV8825 (Texas Instruments)](https://www.alldatasheet.com/datasheet-pdf/pdf/432263/TI/DRV8825.html)
 * [Módulo CNC Shield para drivers PAP](https://www.handsontec.com/dataspecs/cnc-3axis-shield.pdf)
 * [Motor paso a paso bipolar NEMA 17 (17HS2408)](https://www.alldatasheet.com/datasheet-pdf/pdf/1796346/NINGBO/17HS2408.html)

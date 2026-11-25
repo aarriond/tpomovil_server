@@ -26,7 +26,7 @@ flowchart LR
     subgraph IU ["Interfaz de usuario"]
         direction TB
         GUI_Power["Power ON OFF desde GUI"]
-        BT["Bluetooth HC-06"]
+        BT["Bluetooth HC-05"]
         LCD["Display LCD"]
     end
 
