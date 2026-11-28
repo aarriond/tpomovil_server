@@ -144,7 +144,7 @@ Es la máquina principal: es la única que enciende y apaga el auto. Las demás 
 | :--- | :--- | :--- |
 | `s_ordenEncendido` | Tablero (UI) | Pulsación del botón *Encender*. Es un evento de un solo ciclo: se descarta después de cada evaluación de la FSM, haya o no transición. Así, una orden rechazada (auto no listo) no queda pendiente ni arranca el auto más tarde. |
 | `s_ordenApagado` | Tablero (UI) | Pulsación del botón *Apagar*. Se descarta igual que `s_ordenEncendido`. |
-| `s_isReadyArranque` | Calculado | Verdadero si se cumplen todas las condiciones de arranque: MedidorCombustible está en `CARGADO` o `RESERVA` (hay medición válida, no está vacío ni sobrellenado), no hay una falla de combustión activa (pulsador de falla liberado) y el freno está pisado (como en una caja automática real). La selectora siempre está en N con el auto apagado: lo garantiza la FSM Transmisión, que pasa de `APAGADA` a `NEUTRO` en cada arranque. |
+| `s_isReadyArranque` | Calculado | Verdadero si se cumplen todas las condiciones de arranque: MedidorCombustible está en `CARGADO` o `RESERVA` (hay medición válida, no está vacío ni sobrellenado), no hay una falla de combustión activa (pulsador de falla liberado) el freno está pisado (como en una caja automática real) y el acelerador está en reposo, dentro de la banda muerta del extremo inferior: el motor arranca en ralentí sin un salto de rpm en la primera pasada. Se evalúa solo en la pasada en que llega `s_ordenEncendido`: una vez en marcha, Auto no vuelve a mirar los pedales. La selectora siempre está en N con el auto apagado: lo garantiza la FSM Transmisión, que pasa de `APAGADA` a `NEUTRO` en cada arranque. |
 | `s_combustibleVacio` | MedidorCombustible | Verdadero mientras MedidorCombustible está en `VACIO`. |
 | `s_errorDetectado` | Calculado | Verdadero si `CODIGOFALLA` es distinto de 0. Motor y MedidorCombustible informan una falla cargando su código en `CODIGOFALLA`, solo si está en 0: mientras dura `FALLA` se mantiene la primera falla y las siguientes se ignoran. Al borrarse el código (`m_borrarError()`) el evento deja de ser verdadero, sin una bandera aparte que limpiar. |
 | `e_displayError` | Temporizador | Vencimiento de `t_displayError_005_S` (5 s en `FALLA`). |
@@ -155,7 +155,7 @@ Es la máquina principal: es la única que enciende y apaga el auto. Las demás 
 | :--- | :--- |
 | `m_inicializarAuto()` | Estado inicial: `s_autoEnMarcha = 0`, `CODIGOFALLA = 0` (sin falla), descarta órdenes pendientes, deja el LCD en reposo e informa al tablero que el auto está apagado. |
 | `m_arrancar()` | `s_autoEnMarcha = 1` e informa al tablero que el auto está en marcha. Con esto el motor pasa a ralentí y la caja a `NEUTRO`. |
-| `m_avisarNoListo()` | Arranque rechazado (`s_ordenEncendido` con `s_isReadyArranque` falso): informa en el LCD y en el tablero la condición que lo impide (sin combustible, sobrellenado, error de medición, falla activa o freno sin pisar). El auto sigue en `APAGADO`. |
+| `m_avisarNoListo()` | Arranque rechazado (`s_ordenEncendido` con `s_isReadyArranque` falso): informa en el LCD y en el tablero la condición que lo impide (sin combustible, sobrellenado, error de medición, falla activa, freno sin pisar o acelerador pisado). El auto sigue en `APAGADO`. |
 | `m_apagar()` | `s_autoEnMarcha = 0` e informa al tablero que el auto está apagado. Con esto se detienen el motor y la secuencia de cilindros, y la caja pasa a `APAGADA`. Auto no toca la selectora: la caja vuelve a N sola en el próximo arranque. |
 | `m_displayError()` | Muestra `CODIGOFALLA` en el LCD y lo envía al tablero con el mismo formato (`E01`, `E02`). |
 | `m_borrarError()` | Al salir de `FALLA`: borra el código del LCD y del tablero y deja `CODIGOFALLA = 0`. |
@@ -483,12 +483,13 @@ No se modela como FSM: es la capa de comunicación y no forma parte del comporta
 No se modela como FSM: es la adquisición del dato que clasifica la FSM MedidorCombustible. Las decisiones de diseño son:
 
 * **Período:** una medición cada 100 ms, con el auto encendido o apagado. La hoja de datos pide al menos 60 ms entre disparos para que no se mezclen ecos.
-* **Disparo y eco:** un pulso de 10 µs en TRIG; el ancho del pulso en ECHO se mide con la captura de un temporizador. Distancia en cm = ancho en µs / 58.
+* **Disparo y eco:** un pulso de 10 µs en TRIG; el ancho del pulso en ECHO se mide con una interrupción externa (PINT) en ambos flancos: en cada flanco la ISR solo guarda el valor de un contador con resolución de microsegundos (el SysTick de 1 ms no alcanza: 1 cm equivale a 58 µs) y, en el flanco de bajada, marca la lectura como lista. El cálculo se hace fuera de la ISR. Distancia en cm = ancho en µs / 58.
 * **Sin eco:** si ECHO no sube dentro de los 5 ms posteriores al disparo, o si dura más de 30 ms (el sensor lo extiende a unos 38 ms cuando no recibe eco), la lectura es inválida.
 * **Calibración:** dos constantes medidas sobre el recipiente real: `D_LLENO` (distancia a la marca de lleno) y `D_VACIO` (distancia al fondo). El nivel es $\text{MEDIDA} = (D_{VACIO} - d) / (D_{VACIO} - D_{LLENO}) \times 100$; por encima de la marca de lleno da más de 100 (sobrellenado).
 * **Fuera de rango:** la lectura es inválida si la distancia es menor que 2 cm (zona ciega del sensor) o mayor que `D_VACIO` + 2 cm. Entre `D_VACIO` y `D_VACIO` + 2 cm se toma como tanque vacío: `MEDIDA` = 0 (ver la limitación a 0 en la tabla de variables de MedidorCombustible).
-* **Filtrado:** solo las lecturas válidas entran a la media móvil exponencial; una lectura inválida no modifica `MEDIDA`.
-* **Anomalías:** con el auto en marcha, cada lectura inválida y cada lectura que supera en más de 3 puntos el mínimo registrado cuentan para `s_nivelAnomalo` (5 seguidas); una lectura normal reinicia la cuenta.
+* **Filtrado:** `MEDIDA` es la mediana de las últimas 5 lecturas válidas (ventana de 500 ms). La mediana descarta un eco falso aislado sin promediarlo con las demás lecturas, cosa que una media móvil no hace. Una lectura inválida no entra a la ventana ni modifica `MEDIDA`.
+* **Anomalías:** con el auto en marcha, cada lectura inválida y cada lectura que supera en más de 3 puntos el mínimo registrado cuentan para `s_nivelAnomalo` (5 seguidas); una lectura normal reinicia la cuenta. Así, un error aislado lo absorbe la mediana y uno sostenido (5 lecturas sin poder medir) lleva a `ERROR_MEDICION` y al apagado por falla.
+* **Simplificación:** el tanque se vacía a mano, por lo que no hay una velocidad de consumo con la cual comparar. No se detecta una caída del nivel más rápida de lo físicamente posible: una caída sostenida se toma como consumo real. Con un actuador de descarga (por ejemplo, un tercer motor PAP sobre una válvula) se podría agregar ese control.
 
 ### Falta de información
 * *(Documentación de pines conflictivos del LPC845, registros o librerías del fabricante).*
