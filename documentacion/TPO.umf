@@ -4,7 +4,7 @@
         <nombre>TPO</nombre>
         <autores>Grupo1</autores>
         <creacion>07-06-2024 11:27:56</creacion>
-        <modificacion>25-11-2026 00:17:33</modificacion>
+        <modificacion>28-11-2026 13:36:53</modificacion>
         <carpeta>D:/DescargasLocales/Repositorios/tpomovil_server/documentacion</carpeta>
     </general>
     <configuracion>
@@ -275,8 +275,8 @@
                         <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones>m_reiniciarMedicion()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
-                        <midPos>-200,-300</midPos>
-                        <textPos>10,0</textPos>
+                        <midPos>-189,-293</midPos>
+                        <textPos>-78,27</textPos>
                     </tr0>
                 </transiciones>
             </estado5>
