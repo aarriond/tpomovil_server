@@ -125,7 +125,7 @@ A continuación se detalla la interconexión general entre sensores, entradas an
 
 ### 3.2 Máquinas de estados (versión inicial)
 
-#### 1. FSM General del Sistema y Motor
+#### 1. FSM Auto: Estado general del sistema
 Control de estados `APAGADO`, `EN_MARCHA` y `FALLA`.
 
 ![FSM Sistema General](images/02_fsm_general.png)
@@ -168,7 +168,7 @@ Es la máquina principal: es la única que enciende y apaga el auto. Las demás 
 | `E01` | Interrupción de la secuencia de combustión (pulsador PINT) | Motor |
 | `E02` | Error de medición del nivel de combustible | MedidorCombustible |
 
-#### 2. FSM Tanque de Combustible
+#### 2. FSM MedidorCombustible: Nivel del tanque de combustible
 Control de estados `SIN_MEDIDA`, `SOBRELLENADO`, `CARGADO`, `RESERVA`, `VACIO` y `ERROR_MEDICION`.
 
 ![FSM Tanque de Combustible](images/03_fsm_tanque_combustible.png)
@@ -224,7 +224,7 @@ Cada estado es el tiempo en que se encuentra el cilindro 1; los otros tres cilin
 
 | Evento | Origen | Significado |
 | :--- | :--- | :--- |
-| `s_finPaso` | SysTick | Transcurrió el tiempo de un paso de la secuencia: $T_{paso} = 30000 / 	ext{rpm}$ ms. |
+| `s_finPaso` | SysTick | Transcurrió el tiempo de un paso de la secuencia: $T_{paso} = 30000 / \text{rpm}$ ms. |
 | `s_interrupcionSecuencia` | Pulsador de falla (PINT) | Se presionó el pulsador que simula la falla mecánica o electrónica. La interrupción solo marca el evento, y la máquina lo descarta tras cada evaluación, haya o no transición: una pulsación con el motor apagado no provoca una falla en el próximo arranque. Que el pulsador siga presionado se controla aparte, leyendo el pin en `s_isReadyArranque`. |
 | `s_autoEnMarcha` | FSM Auto | Ver FSM Auto. |
 
@@ -237,7 +237,7 @@ Cada estado es el tiempo en que se encuentra el cilindro 1; los otros tres cilin
 | `m_detenerMotor()` | Detiene el motor PAP y la temporización de pasos y apaga los LEDs. Solo actúa sobre las salidas de esta máquina; el apagado del auto lo decide la FSM Auto. |
 | `m_avisarFallaCombustion()` | Si `CODIGOFALLA` es 0 lo carga con `E01`, con lo que `s_errorDetectado` pasa a verdadero. |
 
-#### 4. FSM Transmisión (Caja automática)
+#### 4. FSM TransmisionCaja: Transmisión automática de 4 marchas
 Control de estados `APAGADA`, `NEUTRO`, `MARCHA_ATRAS`, `PRIMERA_VELOCIDAD`, `SEGUNDA_VELOCIDAD`, `TERCERA_VELOCIDAD`, `CUARTA_VELOCIDAD` y `CUARTA_CRUCERO`.
 
 ![FSM Transmisión - Caja automática](images/05_fsm_transmision_caja.png)
@@ -246,7 +246,7 @@ El estado de la máquina es la posición de la selectora: R = `MARCHA_ATRAS`, N 
 
 * `APAGADA` indica que el auto está apagado: los pulsadores de la selectora no actúan. Al ponerse en marcha el auto se pasa siempre a `NEUTRO`, por lo que todo arranque parte de N.
 * La selectora se mueve de a una posición, en orden estricto R ↔ N ↔ D. Desde N solo se pasa a R o a D con la transmisión detenida y el freno pisado (bloqueo de la selectora, como en una caja automática real); desde R o desde cualquier velocidad de D se vuelve a N.
-* En cada estado se evalúa primero el apagado del auto, luego la selectora y por último el cambio automático. La caja no detecta fallas propias: ante cualquier falla la FSM Auto apaga el auto y la caja pasa a `APAGADA` desde el estado en que esté.
+* En cada estado se evalúa primero el apagado del auto, luego la selectora, después la velocidad crucero (activación en `CUARTA_VELOCIDAD`, cancelación en `CUARTA_CRUCERO`) y por último el cambio automático. La caja no detecta fallas propias: ante cualquier falla la FSM Auto apaga el auto y la caja pasa a `APAGADA` desde el estado en que esté.
 * **Velocidad crucero:** como solo opera en 4.ª, se modela como un estado más de la caja. Desde `CUARTA_VELOCIDAD`, y solo con el acelerador pisado, la orden del tablero la activa y fija las rpm del motor en el valor de ese momento; el acelerador deja de actuar. En `CUARTA_CRUCERO` no hay cambios automáticos: con el motor fijo en 4.ª no se dan las condiciones para bajar, y el freno primero la cancela. La orden de activación en cualquier otro estado, o sin acelerar, se descarta: la caja no depende de que el tablero deshabilite el botón. Pisar el freno la cancela, igual que la orden del tablero, y toda salida de `CUARTA_CRUCERO` también la cancela.
 * **Tablero:** cada cambio de posición o de marcha se informa al tablero, que habilita el botón de velocidad crucero solo en 4.ª. El tablero muestra la velocidad crucero como activa recién cuando la caja lo confirma, por lo que toda activación y cancelación también se informa.
 
@@ -273,7 +273,7 @@ El estado de la máquina es la posición de la selectora: R = `MARCHA_ATRAS`, N 
 | `m_desacoplar()` | Punto muerto: la transmisión se desacopla y frena hasta detenerse con su propia rampa; el motor sigue al acelerador sin moverla. |
 | `m_engranarPrimera()` | Entra en D: aplica la relación de 1.ª (3,0) con giro hacia adelante. |
 | `m_engranarReversa()` | Entra en R: aplica la relación de 1.ª (3,0) con el sentido de giro invertido. En R no hay cambios automáticos. |
-| `m_subirMarcha()` | Aplica la relación de la marcha siguiente y lleva las rpm del motor a $	ext{rpm} 	imes 	ext{relación}_{nueva} / 	ext{relación}_{anterior}$, para que la velocidad de la transmisión no salte. |
+| `m_subirMarcha()` | Aplica la relación de la marcha siguiente y lleva las rpm del motor a $\text{rpm} \times \text{relación}_{nueva} / \text{relación}_{anterior}$, para que la velocidad de la transmisión no salte. |
 | `m_bajarMarcha()` | Igual que `m_subirMarcha()`, con la marcha anterior. |
 | `m_activarCrucero()` | Fija como objetivo del motor las rpm actuales, deja de seguir al acelerador e informa al tablero que la velocidad crucero está activa. |
 | `m_cancelarCrucero()` | El motor vuelve a seguir al acelerador con su rampa e informa al tablero que la velocidad crucero está desactivada. |
@@ -407,13 +407,13 @@ El alcance de la transmisión (≈ 5 a 190 rpm, de 270 a 10 000 pasos/s con micr
 El freno es un potenciómetro leído por el ADC con los mismos filtros que el acelerador (media móvil exponencial y bandas muertas). Su efecto es proporcional a cuánto se pisa y tiene prioridad sobre el acelerador. El motor nunca se detiene por frenar: entre el motor y la caja se modela un convertidor de par que patina, como en una caja automática real.
 
 * **Prioridad:** con el freno pisado se ignora el acelerador y el objetivo del motor es ralentí (15 rpm). Pisar el freno cancela la velocidad crucero.
-* **Sin freno (motor acoplado):** el motor sigue su objetivo con su rampa y la transmisión gira a $	ext{rpm}_{motor} / 	ext{relación}_{marcha}$, como hasta ahora.
+* **Sin freno (motor acoplado):** el motor sigue su objetivo con su rampa y la transmisión gira a $\text{rpm}_{motor} / \text{relación}_{marcha}$, como hasta ahora.
 * **Con freno:** la transmisión desacelera en forma proporcional al freno, hasta **60 rpm/s** con el pedal a fondo (de ≈ 187 rpm a 0 en unos 3 s). El motor queda arrastrado por la transmisión:
 
-  $$	ext{rpm}_{motor} = \max(15,\ 	ext{rpm}_{transmisión} 	imes 	ext{relación}_{marcha})$$
+  $$\text{rpm}_{motor} = \max(15,\ \text{rpm}_{transmisión} \times \text{relación}_{marcha})$$
 
-  Mientras el motor baja se aplican los cambios automáticos (bajar de marcha por debajo de 40 rpm). Cuando $	ext{rpm}_{transmisión} 	imes 	ext{relación}$ queda por debajo de 15, el convertidor patina: el motor se mantiene en ralentí y la transmisión sigue frenando hasta detenerse. El motor no se apaga.
-* **Al soltar el freno:** la transmisión vuelve con una rampa limitada a $	ext{rpm}_{motor} / 	ext{relación}$. Detenido en 1.ª, el auto vuelve a avanzar lento en ralentí (5 rpm de transmisión), como una caja automática real.
+  Mientras el motor baja se aplican los cambios automáticos (bajar de marcha por debajo de 40 rpm). Cuando $\text{rpm}_{transmisión} \times \text{relación}$ queda por debajo de 15, el convertidor patina: el motor se mantiene en ralentí y la transmisión sigue frenando hasta detenerse. El motor no se apaga.
+* **Al soltar el freno:** la transmisión vuelve con una rampa limitada a $\text{rpm}_{motor} / \text{relación}$. Detenido en 1.ª, el auto vuelve a avanzar lento en ralentí (5 rpm de transmisión), como una caja automática real.
 * **En N:** el freno se suma a la rampa de frenado propia de la transmisión (≈ 15 rpm/s), por lo que se detiene antes.
 * **En R:** igual que en 1.ª, con el sentido de giro invertido.
 
@@ -433,6 +433,8 @@ El display alfanumérico LCD refleja la siguiente información:
 * Controladores de motor: Driver bipolar **DRV8825** (2 unidades)
 * Actuadores paso a paso: Motor paso a paso NEMA 17 **17HS2408** (2 unidades)
 * Módulo de comunicación inalámbrica: **HC-05** (Bluetooth UART)
+* Pedales: potenciómetros lineales de **10 kΩ** (2 unidades: acelerador y freno, leídos por el ADC)
+* Pulsadores: **3 unidades** (falla por interrupción externa PINT, subir y bajar la selectora)
 * Interfaz de potencia / shield: **CNC Shield Arduino**
 * Display alfanumérico: **LCD 1602B**
 * Indicadores ópticos: **LED RGB** de cátodo común (4 unidades)
@@ -483,7 +485,7 @@ No se modela como FSM: es la adquisición del dato que clasifica la FSM MedidorC
 * **Período:** una medición cada 100 ms, con el auto encendido o apagado. La hoja de datos pide al menos 60 ms entre disparos para que no se mezclen ecos.
 * **Disparo y eco:** un pulso de 10 µs en TRIG; el ancho del pulso en ECHO se mide con la captura de un temporizador. Distancia en cm = ancho en µs / 58.
 * **Sin eco:** si ECHO no sube dentro de los 5 ms posteriores al disparo, o si dura más de 30 ms (el sensor lo extiende a unos 38 ms cuando no recibe eco), la lectura es inválida.
-* **Calibración:** dos constantes medidas sobre el recipiente real: `D_LLENO` (distancia a la marca de lleno) y `D_VACIO` (distancia al fondo). El nivel es $	ext{MEDIDA} = (D_{VACIO} - d) / (D_{VACIO} - D_{LLENO}) 	imes 100$; por encima de la marca de lleno da más de 100 (sobrellenado).
+* **Calibración:** dos constantes medidas sobre el recipiente real: `D_LLENO` (distancia a la marca de lleno) y `D_VACIO` (distancia al fondo). El nivel es $\text{MEDIDA} = (D_{VACIO} - d) / (D_{VACIO} - D_{LLENO}) \times 100$; por encima de la marca de lleno da más de 100 (sobrellenado).
 * **Fuera de rango:** la lectura es inválida si la distancia es menor que 2 cm (zona ciega del sensor) o mayor que `D_VACIO` + 2 cm. Entre `D_VACIO` y `D_VACIO` + 2 cm se toma como tanque vacío: `MEDIDA` = 0 (ver la limitación a 0 en la tabla de variables de MedidorCombustible).
 * **Filtrado:** solo las lecturas válidas entran a la media móvil exponencial; una lectura inválida no modifica `MEDIDA`.
 * **Anomalías:** con el auto en marcha, cada lectura inválida y cada lectura que supera en más de 3 puntos el mínimo registrado cuentan para `s_nivelAnomalo` (5 seguidas); una lectura normal reinicia la cuenta.
