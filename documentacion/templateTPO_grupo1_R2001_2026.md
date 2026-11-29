@@ -134,9 +134,6 @@ Control de estados `APAGADO`, `EN_MARCHA` y `FALLA`.
 
 ![FSM Sistema General](images/02_fsm_general.png)
 
-> [!NOTE]
-> Los PNG de las cuatro FSM (`02_...` a `05_...`) reflejan un exportado previo y están pendientes de regeneración desde [TPO.umf](TPO.umf) en uModelFactory. Las tablas y reglas de esta sección son la especificación vigente.
-
 Es la máquina principal: es la única que enciende y apaga el auto. Las demás máquinas no apagan por su cuenta; informan la condición (combustible vacío, falla) y reaccionan a `s_autoEnMarcha`.
 
 **Orden de evaluación:** el lazo principal evalúa las máquinas siempre en este orden: `MedidorCombustible → Motor → Auto → TransmisionCaja` (independiente del orden `<maquina0..3>` de definición en `TPO.umf`). Las máquinas que informan fallas van antes de la que decide, de modo que `Auto` ve en la misma pasada una falla ocurrida junto con una orden de apagado y la falla tiene prioridad. Con otro orden, una falla detectada después de que `Auto` pasó a `APAGADO` quedaría cargada sin mostrarse ni borrarse, y provocaría una `FALLA` falsa en el próximo arranque. La caja va después de `Auto` para reaccionar al apagado o al encendido en la misma pasada (`0` ciclos de retardo); `Motor` y `MedidorCombustible` ven los cambios de `s_autoEnMarcha` en la pasada siguiente (`1` ciclo de retardo).
@@ -164,7 +161,7 @@ Es la máquina principal: es la única que enciende y apaga el auto. Las demás 
 | :--- | :--- | :--- |
 | `s_ordenEncendido` | Tablero (UI) | Pulsación del botón *Encender*. Es un evento de un solo ciclo: se descarta después de cada evaluación de la FSM, haya o no transición. Así, una orden rechazada (auto no listo) no queda pendiente ni arranca el auto más tarde. |
 | `s_ordenApagado` | Tablero (UI) | Pulsación del botón *Apagar*. Se descarta igual que `s_ordenEncendido`. |
-| `s_isReadyArranque` | Calculado | Verdadero si se cumplen todas las condiciones de arranque: `MedidorCombustible` está en `CARGADO` o `RESERVA` (hay medición válida, no está en `SIN_MEDIDA`, `VACIO` ni `SOBRELLENADO`), no hay una falla de combustión activa (pulsador de falla liberado ni `CODIGOFALLA != 0`), el freno está pisado (`s_freno`) y el acelerador está en reposo (`!s_acelerando`, dentro de la banda muerta del extremo inferior). Se evalúa solo en la pasada en que llega `s_ordenEncendido`. La selectora siempre está en N con el auto apagado: lo garantiza la FSM `TransmisionCaja`, que pasa de `APAGADA` a `NEUTRO` en cada arranque. |
+| `s_isReadyArranque` | Calculado | Verdadero si se cumplen todas las condiciones de arranque: `MedidorCombustible` está en `CARGADO` o `RESERVA` (hay medición válida, no está en `SIN_MEDIDA`, `VACIO` ni `SOBRELLENADO`), no hay una falla activa (pulsador de falla liberado y `CODIGOFALLA == 0`), el freno está pisado (`s_freno`) y el acelerador está en reposo (`!s_acelerando`, dentro de la banda muerta del extremo inferior). Se evalúa solo en la pasada en que llega `s_ordenEncendido`. La selectora siempre está en N con el auto apagado: lo garantiza la FSM `TransmisionCaja`, que pasa de `APAGADA` a `NEUTRO` en cada arranque. |
 | `s_combustibleVacio` | MedidorCombustible | Verdadero mientras `MedidorCombustible` está en `VACIO`. |
 | `s_errorDetectado` | Calculado | Verdadero si `CODIGOFALLA` es distinto de 0. `Motor` y `MedidorCombustible` informan una falla cargando su código en `CODIGOFALLA`, solo si está en 0: mientras dura `FALLA` se mantiene la primera falla (`MedidorCombustible` precede a `Motor` en el lazo) y las siguientes se ignoran. Al borrarse el código (`m_borrarError()`) el evento deja de ser verdadero, sin una bandera aparte que limpiar. |
 | `e_displayError` | Temporizador | Vencimiento de `t_displayError_005_S` (5 s en `FALLA`). Se descarta tras disparar la transición. |
@@ -199,9 +196,6 @@ Es la máquina principal: es la única que enciende y apaga el auto. Las demás 
 Control de estados `SIN_MEDIDA`, `SOBRELLENADO`, `CARGADO`, `RESERVA`, `VACIO` y `ERROR_MEDICION`.
 
 ![FSM Tanque de Combustible](images/03_fsm_tanque_combustible.png)
-
-> [!NOTE]
-> Imagen pendiente de regeneración desde [TPO.umf](TPO.umf) (la versión embebida conserva estados preliminares ya reemplazados).
 
 Cada estado es un nivel del tanque. La máquina no mide: el módulo del HC-SR04 mide en forma periódica, con el auto encendido o apagado, filtra las lecturas y mantiene actualizada `MEDIDA`. La máquina solo clasifica ese valor y detecta la falla de medición. No apaga el auto: el apagado lo decide la FSM `Auto` a partir de `s_combustibleVacio` y `s_errorDetectado`.
 
@@ -257,15 +251,12 @@ Cada estado es un nivel del tanque. La máquina no mide: el módulo del HC-SR04 
 
 | Variable | Significado |
 | :--- | :--- |
-| `MEDIDA` | Nivel filtrado en % (0 a más de 100). La escribe solo el módulo del HC-SR04; la máquina solo la lee. El módulo la deja en -1 (sin lectura válida todavía) al iniciar y cada vez que la máquina pide `m_reiniciarMedicion()`, y entrega cada lectura válida limitada a 0 como mínimo: una lectura con ruido por debajo de la marca de vacío (por ejemplo -2 %) se informa como 0. Así -1 significa únicamente "sin lectura" y la máquina no queda detenida en `SIN_MEDIDA` con un tanque vacío. La máquina lee `MEDIDA` una sola vez por pasada, para que todas sus condiciones usen el mismo valor aunque el módulo la actualice en medio de la evaluación. |
+| `MEDIDA` | Entero **con signo** (`-1` o `0` a más de `100`): nivel filtrado en %. La escribe solo el módulo del HC-SR04; la máquina solo la lee. El módulo la deja en `-1` (sin lectura válida todavía) al iniciar y cada vez que la máquina pide `m_reiniciarMedicion()`, y entrega cada lectura válida limitada a `0` como mínimo: una lectura con ruido por debajo de la marca de vacío (por ejemplo `-2 %`) se informa como `0`. Así `-1` significa únicamente "sin lectura" y la máquina no queda detenida en `SIN_MEDIDA` con un tanque vacío. La máquina lee `MEDIDA` una sola vez por pasada, para que todas sus condiciones usen el mismo valor aunque el módulo la actualice en medio de la evaluación. |
 
 #### 3. FSM Motor: Secuencia de Combustión de Cilindros (Ciclo Otto de 4 tiempos)
 Control de estados `APAGADO`, `ADMISION`, `COMPRESION`, `EXPLOSION`, `ESCAPE` y `ERROR_COMBUSTION`.
 
 ![FSM Secuencia de Combustión](images/04_fsm_secuencia_combustion.png)
-
-> [!NOTE]
-> Imagen pendiente de regeneración desde [TPO.umf](TPO.umf).
 
 Cada estado es el tiempo en que se encuentra el cilindro 1; los otros tres cilindros quedan determinados por la tabla de secuencia de conmutación (ver Secuencia de combustión): `EXPLOSION` = paso 0, `ESCAPE` = paso 1, `ADMISION` = paso 2 y `COMPRESION` = paso 3. El orden de los estados es fijo, por lo que un único evento (`s_finPaso`) avanza la secuencia. La velocidad del motor PAP (acelerador, rampas, velocidad crucero) la controla el módulo del motor en forma continua y no forma parte de esta máquina.
 
@@ -314,9 +305,6 @@ Cada estado es el tiempo en que se encuentra el cilindro 1; los otros tres cilin
 Control de estados `APAGADA`, `NEUTRO`, `MARCHA_ATRAS`, `PRIMERA_VELOCIDAD`, `SEGUNDA_VELOCIDAD`, `TERCERA_VELOCIDAD`, `CUARTA_VELOCIDAD` y `CUARTA_CRUCERO`.
 
 ![FSM Transmisión - Caja automática](images/05_fsm_transmision_caja.png)
-
-> [!NOTE]
-> Imagen pendiente de regeneración desde [TPO.umf](TPO.umf) (aún no incluye `CUARTA_CRUCERO`, los bloqueos de `NEUTRO` ni las salidas directas a `APAGADA`).
 
 El estado de la máquina es la posición de la selectora: R = `MARCHA_ATRAS`, N = `NEUTRO` y D = cualquiera de las cuatro velocidades (`CUARTA_CRUCERO` es la 4.ª con velocidad crucero). Las marchas dentro de D las elige la máquina según el régimen del motor (ver la sección Transmisión). No hay un registro aparte de la posición de la selectora.
 
@@ -620,7 +608,7 @@ No se modela como FSM: es la adquisición del dato que clasifica la FSM MedidorC
 * **Período:** una medición cada 100 ms, con el auto encendido o apagado. La hoja de datos pide al menos 60 ms entre disparos para que no se mezclen ecos.
 * **Disparo y eco:** un pulso de 10 µs en TRIG; el ancho del pulso en ECHO se mide con una interrupción externa (PINT) en ambos flancos: en cada flanco la ISR solo guarda el valor de un contador con resolución de microsegundos (el SysTick de 1 ms no alcanza: 1 cm equivale a 58 µs) y, en el flanco de bajada, marca la lectura como lista. El cálculo se hace fuera de la ISR. Distancia en cm = ancho en µs / 58.
 * **Sin eco:** si ECHO no sube dentro de los 5 ms posteriores al disparo, o si dura más de 30 ms (el sensor lo extiende a unos 38 ms cuando no recibe eco), la lectura es inválida.
-* **Calibración:** dos constantes medidas sobre el recipiente real: `D_LLENO` (distancia a la marca de lleno) y `D_VACIO` (distancia al fondo). El nivel es $	ext{MEDIDA} = (D_{VACIO} - d) / (D_{VACIO} - D_{LLENO}) 	imes 100$; por encima de la marca de lleno da más de 100 (sobrellenado).
+* **Calibración:** dos constantes medidas sobre el recipiente real: `D_LLENO` (distancia a la marca de lleno) y `D_VACIO` (distancia al fondo). El nivel es $\text{MEDIDA} = (D_{VACIO} - d) / (D_{VACIO} - D_{LLENO}) \times 100$; por encima de la marca de lleno da más de 100 (sobrellenado).
 * **Fuera de rango:** la lectura es inválida si la distancia es menor que 2 cm (zona ciega del sensor) o mayor que `D_VACIO` + 2 cm. Entre `D_VACIO` y `D_VACIO` + 2 cm se toma como tanque vacío: `MEDIDA` = 0 (ver la limitación a 0 en la tabla de variables de MedidorCombustible).
 * **Filtrado:** `MEDIDA` es la mediana de las últimas 5 lecturas válidas (ventana de 500 ms). La mediana descarta un eco falso aislado sin promediarlo con las demás lecturas, cosa que una media móvil no hace. Una lectura inválida no entra a la ventana ni modifica `MEDIDA`. *(A definir en implementación: si tras `SIN_MEDIDA` se calcula mediana parcial desde la 1.ª lectura válida o se esperan las 5 muestras iniciales).*
 * **Anomalías:** con el auto en marcha, cada lectura inválida y cada lectura que supera en más de 3 puntos el mínimo registrado cuentan para `s_nivelAnomalo` (5 seguidas, pudiendo combinarse ambos tipos dentro de la racha); una lectura normal reinicia la cuenta. Así, un error aislado lo absorbe la mediana y uno sostenido (5 lecturas sin poder medir) lleva a `ERROR_MEDICION` y al apagado por falla.
