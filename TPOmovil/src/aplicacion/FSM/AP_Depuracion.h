@@ -25,8 +25,10 @@
 
 /**
 *	\file       AP_Depuracion.h
-*	\brief      prototipo de Funcion de Depuracion
-*	\details    Descripcion detallada del archivo
+*	\brief      Prototipo de la función de depuración para el registro de transiciones de las FSM.
+*	\details    Declara la función global Log utilizada por las máquinas de estados finitas
+*	            para emitir tramas de trazabilidad de máquina, estado y transición cuando
+*	            la macro DEPURACION está definida.
 *	\author     Grupo 2
 *	\date       28-11-2026 21:18:13
 */

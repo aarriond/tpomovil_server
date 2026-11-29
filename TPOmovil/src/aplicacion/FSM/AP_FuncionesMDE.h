@@ -25,8 +25,9 @@
 
 /**
 *	\file       AP_FuncionesMDE.h
-*	\brief      Prototipos, defines, etc. de los Eventos y Acciones asociadas a la M de E
-*	\details    Descripcion detallada del archivo
+*	\brief      Prototipos de eventos, acciones y temporizadores asociados a las máquinas de estados.
+*	\details    Declara las funciones de eventos (s_*, e_*) y temporización (t_*) evaluadas e
+*	            invocadas por las FSM Auto, MedidorCombustible, Motor y TransmisionCaja en AP_MDE.c.
 *	\author     Grupo 2
 *	\date       28-11-2026 21:18:13
 */

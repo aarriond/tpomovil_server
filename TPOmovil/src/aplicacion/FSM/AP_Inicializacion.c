@@ -25,8 +25,9 @@
 
 /**
 *	\file       AP_Inicializacion.c
-*	\brief      Funciones de inicializacion de todo el proyecto
-*	\details    Descripcion detallada del archivo
+*	\brief      Funciones de inicialización de las máquinas de estados y del sistema.
+*	\details    Implementa las rutinas de inicialización particulares para Auto, MedidorCombustible,
+*	            Motor y TransmisionCaja, junto con la función global Inicializar que las coordina.
 *	\author     Grupo 2
 *	\date       28-11-2026 21:18:13
 */
@@ -77,12 +78,14 @@ static void Inicializar_TransmisionCaja( void ) ;
 
 /**
 *	\fn      void Inicializar_Auto( void )
-*	\brief   Inicializacion de las diferentes maquinas de estado
-*	\details Amplie la descripcion
+*	\brief   Inicializa las variables y recursos asociados a la FSM Auto.
+*	\details Prepara el estado inicial del sistema general del vehículo (s_autoEnMarcha = 0,
+*	         CODIGOFALLA = 0, descarte de órdenes pendientes, LCD en reposo e informe de vehículo
+*	         apagado al tablero) antes de ejecutar el lazo principal.
 *	\author  Grupo 2
 *	\date    28-11-2026 21:18:13
-*   \param   void
-*	\return  void
+*   \param   void No recibe parámetros.
+*	\return  void No retorna ningún valor.
 */
 static void Inicializar_Auto( void )
 {
@@ -93,12 +96,14 @@ static void Inicializar_Auto( void )
 
 /**
 *	\fn      void Inicializar_MedidorCombustible( void )
-*	\brief   Inicializacion de las diferentes maquinas de estado
-*	\details Amplie la descripcion
+*	\brief   Inicializa las variables y el módulo de adquisición de la FSM MedidorCombustible.
+*	\details Reinicia la variable global MEDIDA y deja preparado el módulo de medición ultrasónica
+*	         (HC-SR04) con su filtro de mediana y detección de anomalías para comenzar la
+*	         clasificación del nivel de combustible desde SIN_MEDIDA.
 *	\author  Grupo 2
 *	\date    28-11-2026 21:18:13
-*   \param   void
-*	\return  void
+*   \param   void No recibe parámetros.
+*	\return  void No retorna ningún valor.
 */
 static void Inicializar_MedidorCombustible( void )
 {
@@ -110,12 +115,14 @@ static void Inicializar_MedidorCombustible( void )
 
 /**
 *	\fn      void Inicializar_Motor( void )
-*	\brief   Inicializacion de las diferentes maquinas de estado
-*	\details Amplie la descripcion
+*	\brief   Inicializa los periféricos y variables asociados a la FSM Motor.
+*	\details Configura las salidas del motor paso a paso principal (CTimer / driver DRV8825),
+*	         los LEDs RGB multiplexados de la secuencia de combustión (SysTick) y la interrupción
+*	         externa de falla (PINT), dejando el motor inicialmente detenido en APAGADO.
 *	\author  Grupo 2
 *	\date    28-11-2026 21:18:13
-*   \param   void
-*	\return  void
+*   \param   void No recibe parámetros.
+*	\return  void No retorna ningún valor.
 */
 static void Inicializar_Motor( void )
 {
@@ -126,12 +133,14 @@ static void Inicializar_Motor( void )
 
 /**
 *	\fn      void Inicializar_TransmisionCaja( void )
-*	\brief   Inicializacion de las diferentes maquinas de estado
-*	\details Amplie la descripcion
+*	\brief   Inicializa los periféricos y variables asociados a la FSM TransmisionCaja.
+*	\details Deja el motor paso a paso de la transmisión detenido, la caja desacoplada en estado
+*	         inicial APAGADA y los pulsadores de selectora junto con el control de velocidad
+*	         crucero listos para operar una vez que el vehículo pase a marcha.
 *	\author  Grupo 2
 *	\date    28-11-2026 21:18:13
-*   \param   void
-*	\return  void
+*   \param   void No recibe parámetros.
+*	\return  void No retorna ningún valor.
 */
 static void Inicializar_TransmisionCaja( void )
 {
@@ -146,12 +155,15 @@ static void Inicializar_TransmisionCaja( void )
 
 /**
 *	\fn      void Inicializar( void )
-*	\brief   Inicializacion de las diferentes maquinas de estado
-*	\details Amplie la descripcion
+*	\brief   Ejecuta la inicialización general de todas las máquinas de estados del proyecto.
+*	\details Invoca secuencialmente las rutinas privadas de inicialización de Auto,
+*	         MedidorCombustible, Motor y TransmisionCaja, dejando el hardware, la UART
+*	         (enlace Bluetooth HC-05 con el tablero) y los estados iniciales listos para
+*	         comenzar el ciclo de control.
 *	\author  Grupo 2
 *	\date    28-11-2026 21:18:13
-*   \param   void
-*	\return  void
+*   \param   void No recibe parámetros.
+*	\return  void No retorna ningún valor.
 */
 void Inicializar( void )
 {

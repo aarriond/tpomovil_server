@@ -25,8 +25,9 @@
 
 /**
 *	\file       AP_Depuracion.c
-*	\brief      Funcion de Depuracion
-*	\details    Descripcion detallada del archivo
+*	\brief      Función de depuración para el registro de transiciones de las FSM.
+*	\details    Implementa el armado de tramas de depuración que registran la máquina de
+*	            estados, el estado y la transición ejecutada durante el funcionamiento del sistema.
 *	\author     Grupo 2
 *	\date       28-11-2026 21:18:13
 */
@@ -73,14 +74,17 @@
 
 /**
 *	\fn      void Log( char id_Maquina , char id_Estado , char id_Evento )
-*	\brief   Coloque aqui su descripcion
-*	\details Amplie la descripcion
+*	\brief   Registra y arma una trama de depuración con la transición ejecutada en una FSM.
+*	\details Construye la trama binaria delimitada por '$' al inicio y '#' al final,
+*	         incluyendo los identificadores de máquina, estado y transición/evento
+*	         invocados desde cada caso de las máquinas de estados cuando DEPURACION
+*	         se encuentra habilitada.
 *	\author  Grupo 2
 *	\date    28-11-2026 21:18:13
-*   \param   [in] id_Maquina: Numero de maquina
-*   \param   [in] id_Estado: Numero de estado dentro de la maquina
-*   \param   [in] id_Evento: Numero de evento dentro de un estado
-*	\return  void
+*   \param   [in] id_Maquina Identificador numérico de la máquina de estados (0: Auto, 1: MedidorCombustible, 2: Motor, 3: TransmisionCaja).
+*   \param   [in] id_Estado Número de estado dentro de la máquina de estados correspondiente.
+*   \param   [in] id_Evento Número de evento o transición ejecutada dentro del estado.
+*	\return  void No retorna ningún valor.
 */
 void Log( char id_Maquina , char id_Estado , char id_Evento )
 {

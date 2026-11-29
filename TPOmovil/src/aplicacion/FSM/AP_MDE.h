@@ -25,8 +25,10 @@
 
 /**
 *	\file       AP_MDE.h
-*	\brief      Prototipos, defines, etc. de las diferentes la M de E
-*	\details    Descripcion detallada del archivo
+*	\brief      Prototipos y variables globales públicas de las máquinas de estados del sistema.
+*	\details    Declara las variables compartidas MEDIDA y CODIGOFALLA junto con la función
+*	            global MaquinaDeEstados encargada de ejecutar un ciclo de evaluación de las
+*	            cuatro FSM sincronizadas (Auto, MedidorCombustible, Motor y TransmisionCaja).
 *	\author     Grupo 2
 *	\date       28-11-2026 21:18:13
 */

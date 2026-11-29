@@ -4,7 +4,7 @@
         <nombre>TPO</nombre>
         <autores>Grupo 2</autores>
         <creacion>07-06-2024 11:27:56</creacion>
-        <modificacion>28-11-2026 21:18:13</modificacion>
+        <modificacion>29-11-2026 11:50:29</modificacion>
         <carpeta>D:/DescargasLocales/Repositorios/tpomovil_server/documentacion</carpeta>
     </general>
     <configuracion>
@@ -126,7 +126,7 @@
                         <idEvento>MEDIDA > 100</idEvento>
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
-                        <midPos>-875,-500</midPos>
+                        <midPos>-949,-569</midPos>
                         <textPos>-150,-20</textPos>
                     </tr0>
                     <tr1>
@@ -147,7 +147,7 @@
                         <idEvento>MEDIDA == 0</idEvento>
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado4</idProxEstado>
-                        <midPos>-375,-500</midPos>
+                        <midPos>-309,-570</midPos>
                         <textPos>10,-20</textPos>
                     </tr3>
                 </transiciones>
@@ -157,8 +157,8 @@
                     <nombre>SOBRELLENADO</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-1000</pos_x>
-                    <pos_y>-400</pos_y>
+                    <pos_x>-1143</pos_x>
+                    <pos_y>-392</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -167,14 +167,14 @@
                         <idEvento>s_nivelAnomalo &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_avisarErrorMedicion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
-                        <midPos>-820,-290</midPos>
-                        <textPos>-200,0</textPos>
+                        <midPos>-971,-133</midPos>
+                        <textPos>-200,16</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>MEDIDA &lt;= 95</idEvento>
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
-                        <midPos>-875,-380</midPos>
+                        <midPos>-962,-356</midPos>
                         <textPos>-40,10</textPos>
                     </tr1>
                 </transiciones>
@@ -194,22 +194,22 @@
                         <idEvento>s_nivelAnomalo &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_avisarErrorMedicion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
-                        <midPos>-690,-300</midPos>
-                        <textPos>-200,0</textPos>
+                        <midPos>-699,-239</midPos>
+                        <textPos>-259,-8</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>MEDIDA > 100</idEvento>
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
-                        <midPos>-875,-420</midPos>
-                        <textPos>-40,-30</textPos>
+                        <midPos>-954,-438</midPos>
+                        <textPos>-70,-48</textPos>
                     </tr1>
                     <tr2>
                         <idEvento>MEDIDA &lt; 20</idEvento>
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado3</idProxEstado>
                         <midPos>-625,-420</midPos>
-                        <textPos>-40,-30</textPos>
+                        <textPos>-59,-49</textPos>
                     </tr2>
                 </transiciones>
             </estado2>
@@ -218,8 +218,8 @@
                     <nombre>RESERVA</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-500</pos_x>
-                    <pos_y>-400</pos_y>
+                    <pos_x>-457</pos_x>
+                    <pos_y>-397</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -228,7 +228,7 @@
                         <idEvento>s_nivelAnomalo &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_avisarErrorMedicion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
-                        <midPos>-560,-300</midPos>
+                        <midPos>-583,-238</midPos>
                         <textPos>10,0</textPos>
                     </tr0>
                     <tr1>
@@ -236,14 +236,14 @@
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
                         <midPos>-625,-380</midPos>
-                        <textPos>-40,10</textPos>
+                        <textPos>-60,15</textPos>
                     </tr1>
                     <tr2>
                         <idEvento>MEDIDA &lt;= 0</idEvento>
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado4</idProxEstado>
-                        <midPos>-375,-420</midPos>
-                        <textPos>-40,-30</textPos>
+                        <midPos>-298,-442</midPos>
+                        <textPos>-38,-47</textPos>
                     </tr2>
                 </transiciones>
             </estado3>
@@ -252,7 +252,7 @@
                     <nombre>VACIO</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-250</pos_x>
+                    <pos_x>-112</pos_x>
                     <pos_y>-400</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
@@ -262,8 +262,8 @@
                         <idEvento>MEDIDA >= 5</idEvento>
                         <idAcciones>m_informarNivel()</idAcciones>
                         <idProxEstado>estado3</idProxEstado>
-                        <midPos>-375,-380</midPos>
-                        <textPos>-40,10</textPos>
+                        <midPos>-304,-356</midPos>
+                        <textPos>-39,10</textPos>
                     </tr0>
                 </transiciones>
             </estado4>
@@ -272,8 +272,8 @@
                     <nombre>ERROR_MEDICION</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-625</pos_x>
-                    <pos_y>-200</pos_y>
+                    <pos_x>-626</pos_x>
+                    <pos_y>18</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -313,7 +313,7 @@
                         <idEvento>s_autoEnMarcha</idEvento>
                         <idAcciones>m_arrancarMotor()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
-                        <midPos>-700,-340</midPos>
+                        <midPos>-822,-378</midPos>
                         <textPos>-200,0</textPos>
                     </tr0>
                 </transiciones>
@@ -333,22 +333,22 @@
                         <idEvento>s_interrupcionSecuencia &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor(),m_avisarFallaCombustion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
-                        <midPos>-690,-250</midPos>
+                        <midPos>-773,-309</midPos>
                         <textPos>-126,-22</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
-                        <midPos>-698,-340</midPos>
+                        <midPos>-1053,-516</midPos>
                         <textPos>10,0</textPos>
                     </tr1>
                     <tr2>
                         <idEvento>s_finPaso</idEvento>
                         <idAcciones>m_avanzarPaso()</idAcciones>
                         <idProxEstado>estado2</idProxEstado>
-                        <midPos>-877,-144</midPos>
-                        <textPos>-40,15</textPos>
+                        <midPos>-891,-77</midPos>
+                        <textPos>-40,14</textPos>
                     </tr2>
                 </transiciones>
             </estado1>
@@ -357,8 +357,8 @@
                     <nombre>COMPRESION</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-643</pos_x>
-                    <pos_y>-142</pos_y>
+                    <pos_x>-689</pos_x>
+                    <pos_y>-85</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -374,14 +374,14 @@
                         <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
-                        <midPos>-561,-328</midPos>
+                        <midPos>-692,-236</midPos>
                         <textPos>-35,25</textPos>
                     </tr1>
                     <tr2>
                         <idEvento>s_finPaso</idEvento>
                         <idAcciones>m_avanzarPaso()</idAcciones>
                         <idProxEstado>estado3</idProxEstado>
-                        <midPos>-454,-110</midPos>
+                        <midPos>-499,-63</midPos>
                         <textPos>-40,15</textPos>
                     </tr2>
                 </transiciones>
@@ -391,8 +391,8 @@
                     <nombre>EXPLOSION</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>-305</pos_x>
-                    <pos_y>-130</pos_y>
+                    <pos_x>-312</pos_x>
+                    <pos_y>-95</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -401,22 +401,22 @@
                         <idEvento>s_interrupcionSecuencia &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor(),m_avisarFallaCombustion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
-                        <midPos>-404,-250</midPos>
-                        <textPos>-43,3</textPos>
+                        <midPos>-427,-303</midPos>
+                        <textPos>-40,2</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
-                        <midPos>-412,-340</midPos>
-                        <textPos>10,0</textPos>
+                        <midPos>-269,-375</midPos>
+                        <textPos>-3,6</textPos>
                     </tr1>
                     <tr2>
                         <idEvento>s_finPaso</idEvento>
                         <idAcciones>m_avanzarPaso()</idAcciones>
                         <idProxEstado>estado4</idProxEstado>
-                        <midPos>-173,-110</midPos>
-                        <textPos>-40,15</textPos>
+                        <midPos>-143,-80</midPos>
+                        <textPos>-40,16</textPos>
                     </tr2>
                 </transiciones>
             </estado3>
@@ -425,8 +425,8 @@
                     <nombre>ESCAPE</nombre>
                     <color>#e0ffff</color>
                     <coment></coment>
-                    <pos_x>92</pos_x>
-                    <pos_y>-144</pos_y>
+                    <pos_x>94</pos_x>
+                    <pos_y>-146</pos_y>
                     <ancho>120</ancho>
                     <alto>65</alto>
                 </diagrama>
@@ -435,22 +435,22 @@
                         <idEvento>s_interrupcionSecuencia &amp;&amp; s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor(),m_avisarFallaCombustion()</idAcciones>
                         <idProxEstado>estado5</idProxEstado>
-                        <midPos>-274,-250</midPos>
+                        <midPos>-127,-458</midPos>
                         <textPos>10,-1</textPos>
                     </tr0>
                     <tr1>
                         <idEvento>!s_autoEnMarcha</idEvento>
                         <idAcciones>m_detenerMotor()</idAcciones>
                         <idProxEstado>estado0</idProxEstado>
-                        <midPos>-282,-340</midPos>
+                        <midPos>8,-536</midPos>
                         <textPos>10,0</textPos>
                     </tr1>
                     <tr2>
                         <idEvento>s_finPaso</idEvento>
                         <idAcciones>m_avanzarPaso()</idAcciones>
                         <idProxEstado>estado1</idProxEstado>
-                        <midPos>-458,20</midPos>
-                        <textPos>-84,5</textPos>
+                        <midPos>-489,159</midPos>
+                        <textPos>-53,-27</textPos>
                     </tr2>
                 </transiciones>
             </estado4>

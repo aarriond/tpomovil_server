@@ -25,8 +25,10 @@
 
 /**
 *	\file       AP_Inicializacion.h
-*	\brief      prototipo de la Funcion general de inicializaciones
-*	\details    Descripcion detallada del archivo
+*	\brief      Prototipo de la función general de inicialización del proyecto.
+*	\details    Declara la función global Inicializar encargada de poner en estado inicial
+*	            las máquinas de estados del sistema y sus variables asociadas antes de iniciar
+*	            el lazo principal.
 *	\author     Grupo 2
 *	\date       28-11-2026 21:18:13
 */
