@@ -77,5 +77,6 @@ void Potenciometro::Atender(void)
 
 int32_t Potenciometro::GetValor(void) const
 {
+    //esto tiene que tener un filtrado para evitar los valores por oscilaciones mecánicas, si no va a dar valores cambiados todo el tiempo, se pone acá o hacemos otro método que filtre y que este llame a ese método?
     return m_valor;
 }

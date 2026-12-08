@@ -52,3 +52,10 @@ TPOmovil/analysis/
 .claude/settings.local.json
 CLAUDE.local.md
 .gemini/
+.vs/
+.fleet/
+.cursor/
+.history/
+*.sublime-project
+*.sublime-workspace
+*.swp
