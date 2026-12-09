@@ -80,5 +80,4 @@ class Gpio : public Outputs ,  public Inputs
 };
 
 
-
 #endif /* GPIO_H_ */

@@ -35,6 +35,7 @@
 TPOmovil/.settings/
 TPOmovil/Debug/
 TPOmovil/Release/
+TPOmovil/analysis/
 /.metadata/
 /.mcuxpressoide_packages_support/
 
@@ -42,3 +43,19 @@ TPOmovil/Release/
 #TPOmovil/.cproject
 #TPOmovil/.project
 #TPOmovil/Transmision LinkServer Debug.launch
+
+# Configuración local de IDEs y asistentes (cada máquina tiene la suya)
+.vscode/
+.idea/
+*.code-workspace
+.claude/settings.json
+.claude/settings.local.json
+CLAUDE.local.md
+.gemini/
+.vs/
+.fleet/
+.cursor/
+.history/
+*.sublime-project
+*.sublime-workspace
+*.swp

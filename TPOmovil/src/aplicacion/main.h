@@ -24,6 +24,21 @@
 #include "DigitalInputs.h"
 #include "inicializacion.h"
 #include "LedCilindros.h"
+#include "CTimer.h"
+#include "DRV8825.h"
+#include "Adc2025.h"
+#include "Potenciometro.h"
 
+extern DRV8825 motorX;
+extern DRV8825 motorY;
+
+extern Gpio pinStepY;
+extern Gpio pinDirY;
+extern Gpio pinEnable;
+extern Gpio pinStepX;
+extern Gpio pinDirX;
+
+// Botón USR
+extern Gpio btnUsr;
 
 #endif /* APLICACION_MAIN_H_ */

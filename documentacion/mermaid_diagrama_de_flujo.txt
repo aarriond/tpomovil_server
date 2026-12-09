@@ -1,69 +1,83 @@
-%%Para editar este diagrama se puede usar https://mermaid.live/ para modificarlo y compilarlo online
+%% Para editar este diagrama se puede usar https://mermaid.live/ para modificar y compilar online
 
 flowchart LR
     %% --- SUBGRAFOS ---
 
     subgraph SE ["Sensores y entradas"]
         direction TB
-        Pot_Acel["Potenciometro acelerador<br>ADC"]
-        Pot_Freno["Potenciometro freno ADC"]
-        Sw_Falla["Switch falla mecanica"]
-        Btn_Subir["Boton selectora de cambio"]
-        Ultra["Ultrasonido HC-SR04"]
+        Pot_Acel["Potenciómetro acelerador<br>ADC"]
+        Pot_Freno["Potenciómetro freno<br>ADC"]
+        Btn_Falla["Pulsador falla mecánica<br>PINT + lectura de nivel"]
+        Btn_Subir["Pulsador subir selectora"]
+        Btn_Bajar["Pulsador bajar selectora"]
+        Ultra["Ultrasonido HC-SR04<br>TRIG + ECHO (PINT)"]
     end
 
     subgraph LPC ["LPC845"]
         direction TB
-        FSM_Global["FSM global OFF ON FAULT"]
-        FSM_Caja["FSM caja R N 1 2 3"]
-        Ctrl_Vel["Control velocidades y slew - motores"]
-        SysTick_LEDs["SysTick"]
-        SCTimer_Mot["SCTimer STEP motores"]
-        FSM_LEDs["FSM LEDs - motor 4 tiempos"]
+        FSM_Tanque["FSM MedidorCombustible<br>SIN_MEDIDA / SOBRELLENADO / CARGADO /<br>RESERVA / VACIO / ERROR_MEDICION"]
+        FSM_Motor["FSM Motor<br>APAGADO / ADMISION..ESCAPE /<br>ERROR_COMBUSTION"]
+        FSM_Auto["FSM Auto<br>APAGADO / EN_MARCHA / FALLA"]
+        FSM_Caja["FSM TransmisionCaja<br>APAGADA / NEUTRO / MARCHA_ATRAS /<br>1.ª..4.ª / CUARTA_CRUCERO"]
+        Ctrl_Vel["Control de pedales, rampas<br>y velocidad crucero"]
+        SysTick_LEDs["SysTick<br>(1 ms / mux 4 ms / T_paso)"]
+        CTimer_Mot["CTimer<br>STEP motores PAP"]
     end
 
     subgraph IU ["Interfaz de usuario"]
         direction TB
-        GUI_Power["Power ON OFF desde GUI"]
-        BT["Bluetooth HC-06"]
-        LCD["Display LCD"]
+        BT["Bluetooth HC-05 (UART 9600)<br>Tablero virtual Qt"]
+        LCD["Display LCD 1602 (4 bits)"]
     end
 
     subgraph ACT ["Actuadores"]
         direction TB
         Drv_Motor["DRV8825 motor"]
-        Drv_Trans["DRV8825 transmision"]
-        LEDs_RGB["4 LEDs RGB cátodo comun"]
+        Drv_Trans["DRV8825 transmisión"]
+        LEDs_RGB["4 LEDs RGB cátodo común"]
     end
 
     %% --- CONEXIONES ---
 
-    %% Sensores a LPC845 e Interfaz
-    Pot_Acel ----> Ctrl_Vel
-    Pot_Freno ----> Ctrl_Vel
-    Sw_Falla ----> FSM_Global
-    Btn_Subir ----> FSM_Global
-    Btn_Subir ----> FSM_Caja
-    Ultra ----> FSM_Global
-    Ultra ----> BT
+    %% Sensores y entradas hacia LPC845
+    Pot_Acel --> Ctrl_Vel
+    Pot_Freno --> Ctrl_Vel
+    Btn_Falla -- "s_interrupcionSecuencia (PINT)" --> FSM_Motor
+    Btn_Falla -- "nivel pin (s_isReadyArranque)" --> FSM_Auto
+    Btn_Subir -- "s_subirSelectora" --> FSM_Caja
+    Btn_Bajar -- "s_bajarSelectora" --> FSM_Caja
+    Ultra -- "MEDIDA / s_nivelAnomalo" --> FSM_Tanque
 
-    %% Conexiones Interfaz de Usuario
-    GUI_Power ----> FSM_Global
-    BT <----> FSM_Global
-    BT <----> FSM_Caja
-    BT <----> Ctrl_Vel
+    %% Bluetooth bidireccional (comandos y telemetría)
+    BT -- "$PWR,1 / $PWR,0" --> FSM_Auto
+    BT -- "$CRU,1 / $CRU,0" --> FSM_Caja
+    FSM_Auto -- "$PWR / $ERR" --> BT
+    FSM_Caja -- "$MAR / $CRU" --> BT
+    FSM_Tanque -- "$COMB" --> BT
+    Ctrl_Vel -- "$VEL / $RPM" --> BT
 
-    %% Lógica Interna del LPC845
-    FSM_Global ----> Ctrl_Vel
-    FSM_Global ----> FSM_Caja
-    FSM_Caja ----> Ctrl_Vel
-    Ctrl_Vel ----> SysTick_LEDs
-    Ctrl_Vel ----> SCTimer_Mot
-    SysTick_LEDs ----> FSM_LEDs
+    %% Coordinación entre FSM (orden: MedidorCombustible -> Motor -> Auto -> TransmisionCaja)
+    FSM_Tanque -- "s_isReadyArranque, s_combustibleVacio, E02" --> FSM_Auto
+    FSM_Motor -- "E01 (s_errorDetectado)" --> FSM_Auto
+    FSM_Auto -- "s_autoEnMarcha" --> FSM_Tanque
+    FSM_Auto -- "s_autoEnMarcha" --> FSM_Motor
+    FSM_Auto -- "s_autoEnMarcha" --> FSM_Caja
 
-    %% LPC845 e Interfaz hacia Actuadores y Display
-    SCTimer_Mot ----> Drv_Motor
-    SCTimer_Mot ----> Drv_Trans
-    FSM_LEDs ----> LEDs_RGB
-    Ctrl_Vel ----> LCD
-    FSM_Caja ----> LCD
+    %% Pedales, rampas, temporización y motores
+    Ctrl_Vel -- "s_isReadyArranque (freno, acelerador)" --> FSM_Auto
+    Ctrl_Vel -- "s_acelerando, s_freno, s_subir/bajarMarcha, s_cajaDetenida" --> FSM_Caja
+    FSM_Caja -- "relación / crucero" --> Ctrl_Vel
+    Ctrl_Vel -- "rpm motor y transmisión" --> CTimer_Mot
+    FSM_Motor -- "arrancar / detener" --> CTimer_Mot
+    FSM_Caja -- "acoplar / apagar / marcha" --> CTimer_Mot
+    Ctrl_Vel -- "T_paso = 30000 / rpm" --> SysTick_LEDs
+    SysTick_LEDs -- "s_finPaso" --> FSM_Motor
+
+    %% Salidas hacia actuadores y display
+    CTimer_Mot --> Drv_Motor
+    CTimer_Mot --> Drv_Trans
+    FSM_Motor -- "secuencia 1-3-4-2" --> LEDs_RGB
+    SysTick_LEDs -- "mux 4 ms" --> LEDs_RGB
+    Ctrl_Vel -- "km/h" --> LCD
+    FSM_Auto -- "E01 / E02 / no listo" --> LCD
+    FSM_Tanque -- "nivel / alerta" --> LCD

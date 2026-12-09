@@ -6,8 +6,6 @@
  */
 
 #include "main.h"
-#include "LPC845.h"
-
 
 
 static IntExt* g_intexts[8];
