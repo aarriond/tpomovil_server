@@ -1,12 +1,12 @@
 #include "Potenciometro.h"
 
-static Potenciometro* g_pote = nullptr;
+ Potenciometro* g_pote = nullptr;
 
-static void HandlerTimerPote(void)
+void Potenciometro::HandlerTimerPote(void)
 {
-    if (g_pote != nullptr)
+    if (s_pote != nullptr)
     {
-        g_pote->Actualizar();
+        s_pote->Actualizar(); // Ahora compila sin error porque es miembro de la clase
     }
 }
 
@@ -77,6 +77,5 @@ void Potenciometro::Atender(void)
 
 int32_t Potenciometro::GetValor(void) const
 {
-    //esto tiene que tener un filtrado para evitar los valores por oscilaciones mecánicas, si no va a dar valores cambiados todo el tiempo, se pone acá o hacemos otro método que filtre y que este llame a ese método?
     return m_valor;
 }
