@@ -9,12 +9,10 @@
  void inicializacion( void )
 {
     inicOScilador();
-    //SysTick_InstalarCallback( MiFuncionSysTickCallback );
     Inicializar_SysTick( FREQ_SYSTICK );
-
-    // (completar con inicializaciones adicionales si fuera necesario)
 }
 
+//LedCilindros motorCilindros(matrizRGBW);
 Gpio EN_C1(Gpio::PORT0, 15, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 Gpio EN_C2(Gpio::PORT0, 14, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 Gpio EN_C3(Gpio::PORT0, 13, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
@@ -23,30 +21,34 @@ Gpio LED_R(Gpio::PORT1, 2, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 Gpio LED_G(Gpio::PORT1, 0, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 Gpio LED_B(Gpio::PORT1, 1, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 
-/*Gpio* matrizRGBW[4][4] = {
-    { &c1_R, &c1_G, &c1_B, &c1_W },
-    { &c2_R, &c2_G, &c2_B, &c2_W },
-    { &c3_R, &c3_G, &c3_B, &c3_W },
-    { &c4_R, &c4_G, &c4_B, &c4_W }
-};*/
-
-//LedCilindros motorCilindros(matrizRGBW);
+//Asignación de pines y creación de objetos motor
 Gpio pinStepY  (Gpio::PORT0, 16, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y STEP
 Gpio pinDirY   (Gpio::PORT0, 17, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y DIR
 Gpio pinEnable (Gpio::PORT0, 18, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // ENABLE común
 Gpio pinStepX  (Gpio::PORT0, 19, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X STEP
 Gpio pinDirX   (Gpio::PORT0, 20, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X DIR
-
-// Botón USR
-Gpio btnUsr    (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
 DRV8825 motorX(pinStepX, pinDirX, &pinEnable);
 DRV8825 motorY(pinStepY, pinDirY, &pinEnable);
 
+//Switches - cambios e interrupción de secuencia
+IntExt interrucionSecuencia();
+Gpio subirMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
+Gpio bajarMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
+
+//USART
 Uart uartUsb(0, 0, 25, 0, 24, 9600, Uart::ocho_bits, Uart::NoParidad, 128, 128);
 
-//Definir pines LCD
-//Definir pines BT
-//Definir pines ADC
-//Definir pines ultrasonido
-//Definir pines steppers
-//Definir pines interrupción externa
+//HC-SR04 ultrasonido
+IntExt ECHOultrasonido();
+Gpio TRIGGERultrasonido(Gpio::PORT0, 21, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 6
+
+//Potenciometros - ADC
+AnalogInput POTES();
+
+// LCD 1602, modo 4 bits (R/W a GND)
+Gpio LCD_E  (Gpio::PORT0, 27, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 13
+Gpio LCD_D7 (Gpio::PORT0,  8, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 19 (XTALIN: no habilitar en SWM)
+Gpio LCD_D6 (Gpio::PORT0, 30, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 16
+Gpio LCD_D5 (Gpio::PORT0, 29, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 15
+Gpio LCD_D4 (Gpio::PORT0, 28, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 14
+Gpio LCD_RS (Gpio::PORT0, 26, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 12

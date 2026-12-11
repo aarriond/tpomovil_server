@@ -625,13 +625,9 @@ static int TransmisionCaja ( int  Estado )
 /************************************************************************************************************
  *** FUNCIONES GLOBALES AL MODULO
  ************************************************************************************************************/
-void MaquinaDeEstados ( void )
-{
-    static int estados_Auto = RESET;
-    static int estados_MedidorCombustible = RESET;
-    static int estados_Motor = RESET;
-    static int estados_TransmisionCaja = RESET;
 
+ void MaquinaDeEstados ( void )
+{
     estados_Auto = Auto( estados_Auto );
     estados_MedidorCombustible = MedidorCombustible( estados_MedidorCombustible );
     estados_Motor = Motor( estados_Motor );

@@ -10,6 +10,6 @@
 
 #include "main.h"
 void inicializacion( void );
-
+void MaquinaDeEstados(void);
 
 #endif /* APLICACION_INICIALIZACION_H_ */

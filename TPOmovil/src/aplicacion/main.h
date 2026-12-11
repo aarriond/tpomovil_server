@@ -43,4 +43,29 @@ extern Gpio pinDirX;
 // Botón USR
 extern Gpio btnUsr;
 
+// Enables de cilindros
+extern Gpio EN_C1;
+extern Gpio EN_C2;
+extern Gpio EN_C3;
+extern Gpio EN_C4;
+
+// LED RGB
+extern Gpio LED_R;
+extern Gpio LED_G;
+extern Gpio LED_B;
+
+// UART USB
+extern Uart uartUsb;
+
+// LCD 1602
+extern Gpio LCD_RS;
+extern Gpio LCD_E;
+extern Gpio LCD_D4;
+extern Gpio LCD_D5;
+extern Gpio LCD_D6;
+extern Gpio LCD_D7;
+
+// HC-SR04
+extern Gpio TRIGGERultrasonido;
+
 #endif /* APLICACION_MAIN_H_ */
