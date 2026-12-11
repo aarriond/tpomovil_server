@@ -77,6 +77,5 @@ void Potenciometro::Atender(void)
 
 int32_t Potenciometro::GetValor(void) const
 {
-    //falta metodo de filtrado 
     return m_valor;
 }
