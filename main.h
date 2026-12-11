@@ -1,19 +1,46 @@
-#ifndef MAIN_H
-#define MAIN_H
+/*
+ * main.h
+ *
+ *  Created on: 26 may. 2026
+ *      Author: alesc
+ */
 
-#include "seniales_vehiculo.h"
-#include "mde_auto.h"
-#include "mde_combustible.h"
-#include "mde_motor.h"
-#include "mde_caja.h"
+#ifndef APLICACION_MAIN_H_
+#define APLICACION_MAIN_H_
 
-void tick_timers(void);
-void ejecutar_ciclo(
-    SenialesVehiculo& seniales,
-    mde_auto_t& autoMde,
-    mde_combustible_t& combMde,
-    mde_motor_t& motorMde,
-    mde_caja_t& cajaMde
-);
+#include "inicializacion.h"
+#include "tipos.h"
+#include "LPC845.h"
+#include "oscilador.h"
+#include "systick.h"
+#include "Inputs.h"
+#include "Outputs.h"
+#include "Gpio.h"
+#include "IntExt.h"
+#include "PerifericoTemporizado.h"
+#include "Timer.h"
+#include "MultiplesTimers.h"
+#include "DigitalOutputs.h"
+#include "DigitalInputs.h"
+#include "inicializacion.h"
+#include "LedCilindros.h"
+#include "CTimer.h"
+#include "DRV8825.h"
+#include "Adc2025.h"
+#include "Uart.h"
+#include "swm.h"
 
-#endif /* MAIN_H */
+#include "ComunicacionQT.h"
+extern DRV8825 motorX;
+extern DRV8825 motorY;
+
+extern Gpio pinStepY;
+extern Gpio pinDirY;
+extern Gpio pinEnable;
+extern Gpio pinStepX;
+extern Gpio pinDirX;
+
+// Botón USR
+extern Gpio btnUsr;
+
+#endif /* APLICACION_MAIN_H_ */
