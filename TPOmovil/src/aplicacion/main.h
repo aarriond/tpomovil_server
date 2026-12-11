@@ -28,6 +28,8 @@
 #include "DRV8825.h"
 #include "Adc2025.h"
 #include "Potenciometro.h"
+#include "Uart.h"
+
 
 extern DRV8825 motorX;
 extern DRV8825 motorY;
