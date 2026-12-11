@@ -42,6 +42,8 @@ Gpio btnUsr    (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
 DRV8825 motorX(pinStepX, pinDirX, &pinEnable);
 DRV8825 motorY(pinStepY, pinDirY, &pinEnable);
 
+Uart uartUsb(0, 0, 25, 0, 24, 9600, Uart::ocho_bits, Uart::NoParidad, 128, 128);
+
 //Definir pines LCD
 //Definir pines BT
 //Definir pines ADC
