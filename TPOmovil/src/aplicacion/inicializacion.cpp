@@ -31,7 +31,7 @@ DRV8825 motorX(pinStepX, pinDirX, &pinEnable);
 DRV8825 motorY(pinStepY, pinDirY, &pinEnable);
 
 //Switches - cambios e interrupción de secuencia
-IntExt interrucionSecuencia();
+IntExt interrucionSecuenciaIntExt (0, 0, 0, IntExt::FLANCO, IntExt::AMBOS_FLANCOS, isrInterrupcion);
 Gpio subirMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
 Gpio bajarMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
 
@@ -39,8 +39,8 @@ Gpio bajarMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
 Uart uartUsb(0, 0, 25, 0, 24, 9600, Uart::ocho_bits, Uart::NoParidad, 128, 128);
 
 //HC-SR04 ultrasonido
-IntExt ECHOultrasonido();
-Gpio TRIGGERultrasonido(Gpio::PORT0, 21, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 6
+IntExt echoUltrasonido (1, 0, 22, IntExt::FLANCO, IntExt::AMBOS_FLANCOS, isrEcho);
+Gpio triggerUltrasonido (Gpio::PORT0, 21, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 6
 
 //Potenciometros - ADC
 AnalogInput POTES();

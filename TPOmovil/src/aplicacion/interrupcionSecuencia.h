@@ -1,0 +1,8 @@
+#ifndef APLICACION_INTERRUPCIONSECUENCIA_H
+#define APLICACION_INTERRUPCIONSECUENCIA_H
+
+#include "main.h"
+
+void isrInterrupcion(void);
+
+#endif /* APLICACION_INTERRUPCIONSECUENCIA_H */
