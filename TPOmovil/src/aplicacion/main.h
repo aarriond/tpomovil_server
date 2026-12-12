@@ -76,6 +76,9 @@ extern Gpio LCD_D7;
 // HC-SR04
 extern Gpio TRIGGERultrasonido;
 
+//ADC
+extern AnalogInput adcAcelerador;
+extern AnalogInput adcFreno;
 
 //Timer
 

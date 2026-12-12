@@ -45,14 +45,16 @@ Uart uartUsb(0, 0, 25, 0, 24, 9600, Uart::ocho_bits, Uart::NoParidad, 128, 128);
 Gpio triggerUltrasonido (Gpio::PORT0, 21, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 6
 
 //Potenciometros - ADC
-AnalogInput POTES();
+AnalogInput adcAcelerador(1, AnalogInput::PROMEDIO);
+AnalogInput adcFreno(3, AnalogInput::PROMEDIO);
 
 // LCD 1602, modo 4 bits (R/W a GND)
 Gpio LCD_E  (Gpio::PORT0, 27, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 13
-Gpio LCD_D7 (Gpio::PORT0,  8, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 19 (XTALIN: no habilitar en SWM)
+Gpio LCD_D7 (Gpio::PORT0,  8, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 19
 Gpio LCD_D6 (Gpio::PORT0, 30, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 16
 Gpio LCD_D5 (Gpio::PORT0, 29, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 15
 Gpio LCD_D4 (Gpio::PORT0, 28, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 14
 Gpio LCD_RS (Gpio::PORT0, 26, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 12
 
+Timer timerDisplayError(Timer::SEG);
 
