@@ -13,7 +13,7 @@ void DRV8825::init(bool dirSentido) {
     if (m_enablePin) m_enablePin->ClrPin(); // Habilitar driver
 }
 
-void DRV8825::moverPasos() {
+void DRV8825::toggle() {
 	m_stepPin.SetTogglePin();
 }
 

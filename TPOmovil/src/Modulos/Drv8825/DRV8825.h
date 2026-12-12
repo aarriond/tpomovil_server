@@ -19,7 +19,7 @@ public:
     void init(bool dirSentido = true);
 
     // Inicia un movimiento de N pasos
-    void moverPasos();
+    void toggle();
 
     // Método a llamar dentro de la interrupción del CTimer
     void atenderInterrupcion(void);
