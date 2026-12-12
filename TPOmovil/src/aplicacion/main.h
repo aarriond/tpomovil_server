@@ -34,6 +34,7 @@
 #include "hcsr04.h"
 #include "swm.h"
 #include "MaquinaDeEstados.h"
+#include "Lcd.h"
 
 void MaquinaDeEstados();
 
@@ -66,12 +67,12 @@ extern Gpio LED_B;
 extern Uart uartUsb;
 
 // LCD 1602
-extern Gpio LCD_RS;
-extern Gpio LCD_E;
-extern Gpio LCD_D4;
-extern Gpio LCD_D5;
-extern Gpio LCD_D6;
-extern Gpio LCD_D7;
+extern Gpio g_rs;
+extern Gpio g_en;
+extern Gpio g_d4;
+extern Gpio g_d5;
+extern Gpio g_d6;
+extern Gpio g_d7;
 
 // HC-SR04
 extern Gpio TRIGGERultrasonido;

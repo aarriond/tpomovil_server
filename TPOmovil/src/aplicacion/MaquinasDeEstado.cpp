@@ -375,10 +375,8 @@ int CODIGOFALLA = 0;
 
  static bool s_subirMarcha(void)
  {
-     // [ADC_FRENO - Canal 3 / PIO0_23]: no sube marcha si se esta frenando
      if (s_freno()) return false;
 
-     // [ADC_ACEL - Canal 1 / PIO0_6]: calcula umbral del 90% sobre rpmPedidaAcelerador
      float umbral = (rpmPedidaAcelerador * 0.90f > 75.0f) ? (rpmPedidaAcelerador * 0.90f) : 75.0f;
      return (rpmMotor >= umbral);
  }
@@ -831,7 +829,6 @@ int CODIGOFALLA = 0;
 
      ActualizarEntradasPedalesADC();
 
-     // Orden estricto del informe: MedidorCombustible -> Motor -> Auto -> TransmisionCaja
      estados_MedidorCombustible = MedidorCombustible(estados_MedidorCombustible);
      estados_Motor              = Motor(estados_Motor);
      estados_Auto               = Auto(estados_Auto);
