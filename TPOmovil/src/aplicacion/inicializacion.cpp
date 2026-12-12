@@ -22,13 +22,15 @@ Gpio LED_G(Gpio::PORT1, 0, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 Gpio LED_B(Gpio::PORT1, 1, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
 
 //Asignación de pines y creación de objetos motor
-Gpio pinStepY  (Gpio::PORT0, 16, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y STEP
-Gpio pinDirY   (Gpio::PORT0, 17, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje Y DIR
-Gpio pinEnable (Gpio::PORT0, 18, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // ENABLE común
-Gpio pinStepX  (Gpio::PORT0, 19, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X STEP
-Gpio pinDirX   (Gpio::PORT0, 20, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // Eje X DIR
-DRV8825 motorX(pinStepX, pinDirX, &pinEnable);
-DRV8825 motorY(pinStepY, pinDirY, &pinEnable);
+
+ Gpio pinStepTransmision (Gpio::PORT0, 16, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+ Gpio pinDirTransmision  (Gpio::PORT0, 17, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+ Gpio pinEnableShield    (Gpio::PORT0, 18, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+ Gpio pinStepMotor       (Gpio::PORT0, 19, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::LOW);
+ Gpio pinDirMotor        (Gpio::PORT0, 20, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
+
+ DRV8825 motorPrincipal(pinStepMotor, pinDirMotor, &pinEnableShield);
+ DRV8825 motorCaja(pinStepTransmision, pinDirTransmision, &pinEnableShield);
 
 //Switches - cambios e interrupción de secuencia
 IntExt interrucionSecuenciaIntExt (0, 0, 0, IntExt::FLANCO, IntExt::AMBOS_FLANCOS, isrInterrupcion);
@@ -39,7 +41,7 @@ Gpio bajarMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
 Uart uartUsb(0, 0, 25, 0, 24, 9600, Uart::ocho_bits, Uart::NoParidad, 128, 128);
 
 //HC-SR04 ultrasonido
-IntExt echoUltrasonido (1, 0, 22, IntExt::FLANCO, IntExt::AMBOS_FLANCOS, isrEcho);
+//IntExt echoUltrasonido (1, 0, 22, IntExt::FLANCO, IntExt::AMBOS_FLANCOS, isrEcho);
 Gpio triggerUltrasonido (Gpio::PORT0, 21, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 6
 
 //Potenciometros - ADC
@@ -52,3 +54,5 @@ Gpio LCD_D6 (Gpio::PORT0, 30, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK 
 Gpio LCD_D5 (Gpio::PORT0, 29, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 15
 Gpio LCD_D4 (Gpio::PORT0, 28, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 14
 Gpio LCD_RS (Gpio::PORT0, 26, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 12
+
+

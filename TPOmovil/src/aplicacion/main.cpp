@@ -37,29 +37,11 @@
 
 #include "main.h"
 
-#define F_CPU_MHZ 12
-
-#define CANT_MARCHAS 5
-
-#define		RESET		0
-
-int marchaActual = 0;
-const uint32_t periodoMarcha[CANT_MARCHAS] = {
-    3000,   // 1ª  -> 6 ms por paso
-    2500,   // 2ª  -> 4 ms por paso
-    2000,   // 3ª  -> 2,8 ms por paso
-    1500,   // 4ª  -> 2 ms por paso
-    1000    // 5ª  -> 1,6 ms por paso
-};
-
 int main(void) {
     inicializacion();
-    static int estados_Auto = RESET;
-    static int estados_MedidorCombustible = RESET;
-    static int estados_Motor = RESET;
-    static int estados_TransmisionCaja = RESET;
 
     while (1) {
-        MaquinaDeEstados();
+    	MaquinaDeEstados();
+
     }
 }
