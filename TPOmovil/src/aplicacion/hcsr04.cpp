@@ -20,7 +20,7 @@ hcsr04::hcsr04(uint8_t portTrig, uint8_t pinTrig,
 	m_medicionLista = false;
 	m_sinRespuesta = false;
 	m_triggerAlto = false;
-	m_cuentaTrigger = 0;
+	m_ticks = 0;
 
 	m_trigger.ClrPin();
 
@@ -46,18 +46,18 @@ void hcsr04::HandlerDelPeriferico(void)
 		m_triggerAlto = false;
 	}
 
-	m_cuentaTrigger++;
+	m_ticks++;
 
 	// ECHO no subió a tiempo: se descarta este disparo
-	if (m_armado && !m_subidaVista && m_cuentaTrigger >= TIMEOUT_SUBIDA_MS)
+	if (m_armado && !m_subidaVista && m_ticks >= TIMEOUT_SUBIDA_MS)
 	{
 		m_armado = false;
 		m_sinRespuesta = true;
 	}
 
-	if (m_cuentaTrigger >= PERIODO_TRIGGER_MS)
+	if (m_ticks >= PERIODO_TRIGGER_MS)
 	{
-		m_cuentaTrigger = 0;
+		m_ticks = 0;
 
 		if (m_armado)
 			m_sinRespuesta = true; // el ECHO anterior no terminó

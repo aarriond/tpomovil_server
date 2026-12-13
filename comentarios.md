@@ -77,6 +77,8 @@ Entre paréntesis van los tests de `tests/` que muestran cada punto. Se corren c
 
 ### Comunicación (`Uart`, `cola_circular`)
 - **`ColaCircular::push` no controla el lleno.** Con la cola llena, `inxIn` alcanza a `inxOut` y la cola queda "vacía" (se pierde todo); además solo entran `tam - 1`. Es lo que convierte la saturación de TX en tramas corruptas. (`drv_uart_tx_llena_exactamente_la_cola_no_pierde_datos`)
+- **`Uart::RxMensaje` usa un contador `static`** compartido por todas las instancias de `Uart` y no termina el texto con `'\0'`. Si se llama con otro buffer o desde otra UART, sigue escribiendo donde quedó la anterior. (Visto al armar `pruebas/PruebaBluetooth`.)
+- **`Uart::Transmit` y `m_flagTx`** (riesgo, sin comprobar): el lazo lee y escribe `m_flagTx` sin deshabilitar la interrupción de TX. Si la ISR vacía la cola y baja el flag entre la lectura y el `push`, la transmisión podría quedar detenida hasta el próximo `Transmit`. En el simulador no apareció.
 
 ### ADC (`Adc2025`, `Potenciometro`)
 - **Solo el primer objeto `AnalogInput` configura el hardware.** La bandera `static m_inicializar` hace que el segundo (canal 3, freno, P0.23) no habilite su pin en la SWM ni se agregue a la secuencia A: el freno nunca se convierte. Separar lo que se hace una vez de lo que se hace por canal.
@@ -95,6 +97,7 @@ Entre paréntesis van los tests de `tests/` que muestran cada punto. Se corren c
 - **Los callbacks nunca se ejecutan**: `Timer::TmrEvent()` solo llama al handler si alguien lo invoca desde el lazo, y nadie lo hace.
 - **`g_instanciaCilindros` nunca se asigna** en el constructor: los callbacks estáticos no hacen nada.
 - **El paso avanza por su cuenta** con un período fijo pasado a `prueba()`. La spec pide que avance la FSM Motor con `m_avanzarPaso()` al recibir `s_finPaso`, y que al arrancar se cargue el paso 2 (ADMISION).
+- **El primer barrido enciende el cilindro 2**: `m_cilindroActual` arranca en 0 y `barridoMultiplexacion()` lo incrementa antes de encender. Solo afecta al primer barrido. (Visto al armar `pruebas/PruebaLedCilindros`.)
 - **Nombres invertidos.** `m_anodos` son los `EN_C1..4` y `m_catodos` los `LED_R/G/B`; según la spec y el esquemático, `EN_Cx` son los cátodos (LED cátodo común). La lógica (`true` = encendido) igual es correcta porque los dos lados son activos en alto.
 - **Restos de edición**: comentarios `[cite: 2]` en la tabla y en `prueba()`; el link de la spec apunta a `src/Modulos/LedCilindros/` y el módulo está en `src/aplicacion/LedCilindros/`.
 
@@ -118,6 +121,9 @@ Todo el TPO usa modo flanco, así que los defectos de modo nivel no afectan hoy.
 - **`Timer::TimerStop` borra el handler**: un `Timer(handler, base)` detenido y rearmado con `TimerStart(t)` ya no llama a su handler. (`drv_timer_stop_conserva_el_handler_del_constructor`)
 - **CTIMER0 cuenta `MR0 + 1`**: `CTimer0_Config(100)` da 101 µs; cargar `MR[0] = periodo_us - 1`. (`drv_ctimer_periodo_en_microsegundos`)
 - **`DRV8825::atenderInterrupcion` nunca baja STEP**: da un solo flanco en lugar de un pulso por llamada. (`drv_drv8825_*`)
+- **`DRV8825::estaMoviendose` devuelve el nivel de STEP**, no si el motor gira: con *toggle* vale 1 la mitad del tiempo, y detenido depende de dónde quedó el pin.
+- **`CTimer0_Stop` no reinicia TC y `CTimer0_Config` no lo controla.** Si se detiene con TC alto y se vuelve a configurar con un MR0 menor, TC pasa de largo y el primer match llega recién al dar la vuelta (2^32 µs, ~71 min). `CTimer0_SetPeriodo` sí lo corrige; `Config` o `Stop` deberían poner TC en 0. (Visto al armar `pruebas/PruebaMotores`.)
+- **El constructor de `Gpio` no fija el nivel inicial de una salida**: el último parámetro es la *actividad* (qué nivel es "activo"), no el valor inicial, y el pin queda en 0 (valor de reset de GPIO). Así, ENABLE_SHIELD (P0.18, activo en bajo) habilita los DRV8825 apenas se construye el objeto, y el LED RGB de la BRK (activo en bajo) arranca encendido en blanco. Agregar un nivel inicial al constructor, o llamar a `ClrPin()` en la inicialización de cada salida. (Visto al armar `pruebas/PruebaMotores`.)
 - **`AddPerifericoTemporizado` no controla el límite**: el objeto número 51 escribe fuera de `m_perifericosTemporizados[50]`. (`drv_perifericos_temporizados_lista_llena`)
 - **`InicializarSysTick` puede desbordar** (postergado): `(FREQ_CLOCK/1000) * ms` desborda uint32 a partir de ~143 000 ms y el resultado chico pasa el control contra `MAX_TICKS`. Comparar antes de multiplicar (límite real ~559 ms a 30 MHz).
 - **El firmware asume tick de 1 ms** (postergado): `CUENTAS_POR_MS` y `PERIODO_TRIGGER_MS` del `hcsr04`, y las bases de los `Timer`, dan por hecho 1 ms aunque `InicializarSysTick` acepta otro valor.

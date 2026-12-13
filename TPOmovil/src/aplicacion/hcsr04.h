@@ -48,7 +48,7 @@ private:
 	volatile bool m_medicionLista;
 	volatile bool m_sinRespuesta;
 	bool m_triggerAlto;
-	uint8_t m_cuentaTrigger;
+	uint8_t m_ticks;
 };
 
 #endif /* HCSR04_H_ */

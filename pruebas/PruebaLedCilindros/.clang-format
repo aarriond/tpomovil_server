@@ -1,0 +1,27 @@
+# Estilo del firmware TPOmovil: Allman (llaves en línea propia), tabs de 4.
+# Para pasar a Google: BasedOnStyle: Google y borrar las opciones de llaves/tabs.
+BasedOnStyle: Microsoft
+BreakBeforeBraces: Allman
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+IndentCaseLabels: true
+ColumnLimit: 0
+SortIncludes: Never
+ReflowComments: false
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatements
+SpacesInParentheses: false
+MaxEmptyLinesToKeep: 2
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AlignTrailingComments: true
+FixNamespaceComments: false
+IndentExternBlock: NoIndent
+LineEnding: DeriveLF
+InsertNewlineAtEOF: true

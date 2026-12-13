@@ -36,6 +36,9 @@ TPOmovil/.settings/
 TPOmovil/Debug/
 TPOmovil/Release/
 TPOmovil/analysis/
+/pruebas/*/Debug/
+/pruebas/*/Release/
+/pruebas/*/.settings/
 /analysis/
 /.metadata/
 /.mcuxpressoide_packages_support/
@@ -61,3 +64,7 @@ CLAUDE.local.md
 *.sublime-workspace
 *.swp
 documentacion/templateTPO_grupo1_R2001_2026.docx
+
+# Salida de la suite de pruebas (run_tests.sh)
+/tests/build*/
+/tests/out*/
