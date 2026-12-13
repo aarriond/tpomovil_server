@@ -10,8 +10,8 @@
 
 #include "main.h"
 
-static DigitalInputs btnSubirMarcha( Gpio::PORT0, 4, Gpio::PULLUP, Gpio::LOW );
-static DigitalInputs btnBajarMarcha( Gpio::PORT0, 1, Gpio::PULLUP, Gpio::LOW );
+static DigitalInputs btnSubirMarcha(Gpio::PORT0, 4, Gpio::PULLUP, Gpio::LOW);
+static DigitalInputs btnBajarMarcha(Gpio::PORT0, 1, Gpio::PULLUP, Gpio::LOW);
 
 bool BotonSubirMarchaPresionado(void)
 {

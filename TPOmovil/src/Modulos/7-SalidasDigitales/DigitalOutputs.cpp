@@ -4,44 +4,44 @@
 
 #include "main.h"
 
-DigitalOutputs::DigitalOutputs( uint8_t puerto, uint8_t bit, uint8_t modo,
-                                  uint8_t actividad, uint8_t estado )
-    : Gpio( puerto, bit, modo, Gpio::OUTPUT, actividad )
+DigitalOutputs::DigitalOutputs(uint8_t puerto, uint8_t bit, uint8_t modo,
+                               uint8_t actividad, uint8_t estado)
+    : Gpio(puerto, bit, modo, Gpio::OUTPUT, actividad)
 {
-    m_buffer = estado;
-    AddPerifericoTemporizado( this );
+	m_buffer = estado;
+	AddPerifericoTemporizado(this);
 }
 
-int8_t DigitalOutputs::set( void )
+int8_t DigitalOutputs::set(void)
 {
-    m_buffer = Gpio::ON;
-    return m_error;
+	m_buffer = Gpio::ON;
+	return m_error;
 }
 
-int8_t DigitalOutputs::clr( void )
+int8_t DigitalOutputs::clr(void)
 {
-    m_buffer = Gpio::OFF;
-    return m_error;
+	m_buffer = Gpio::OFF;
+	return m_error;
 }
 
-int8_t DigitalOutputs::toggle( void )
+int8_t DigitalOutputs::toggle(void)
 {
-    m_buffer = ( m_buffer == Gpio::ON ) ? Gpio::OFF : Gpio::ON;
-    return m_error;
+	m_buffer = (m_buffer == Gpio::ON) ? Gpio::OFF : Gpio::ON;
+	return m_error;
 }
 
-DigitalOutputs& DigitalOutputs::operator=( uint8_t estado )
+DigitalOutputs &DigitalOutputs::operator=(uint8_t estado)
 {
-    m_buffer = estado;
-    return *this;
+	m_buffer = estado;
+	return *this;
 }
 
-void DigitalOutputs::HandlerDelPeriferico( void )
+void DigitalOutputs::HandlerDelPeriferico(void)
 {
-    if ( m_buffer )
-        SetPin();
-    else
-        ClrPin();
+	if (m_buffer)
+		SetPin();
+	else
+		ClrPin();
 }
 
 DigitalOutputs::~DigitalOutputs()

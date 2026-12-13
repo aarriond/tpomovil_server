@@ -1,4 +1,4 @@
-/*******************************************************************************************************************************//**
+/*******************************************************************************************************************************/ /**
  *
  * @file		pin.h
  * @brief		Clase Abstracta Pura
@@ -40,13 +40,13 @@
  **********************************************************************************************************************************/
 class Outputs
 {
-	public:
-		Outputs () {};
-		virtual uint8_t SetPin ( void ) = 0;
-		virtual uint8_t ClrPin ( void ) = 0;
-		virtual uint8_t SetTogglePin ( void ) = 0;
-		virtual uint8_t SetDirOutputs ( void ) = 0;
-		virtual uint8_t SetPinModeOut ( void )  = 0;
-		virtual ~Outputs(){};
+public:
+	Outputs() {};
+	virtual uint8_t SetPin(void) = 0;
+	virtual uint8_t ClrPin(void) = 0;
+	virtual uint8_t SetTogglePin(void) = 0;
+	virtual uint8_t SetDirOutputs(void) = 0;
+	virtual uint8_t SetPinModeOut(void) = 0;
+	virtual ~Outputs() {};
 };
 #endif /* OUTPUTS_H_ */

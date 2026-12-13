@@ -37,11 +37,12 @@
 
 #include "main.h"
 
-int main(void) {
-    inicializacion();
+int main(void)
+{
+	inicializacion();
 
-    while (1) {
-    	MaquinaDeEstados();
-
-    }
+	while (1)
+	{
+		MaquinaDeEstados();
+	}
 }

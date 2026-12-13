@@ -30,7 +30,7 @@
 #include "Adc2025.h"
 #include "Potenciometro.h"
 #include "Uart.h"
-#include"interrupcionSecuencia.h"
+#include "interrupcionSecuencia.h"
 #include "botonesMarcha.h"
 #include "hcsr04.h"
 #include "swm.h"
@@ -42,14 +42,14 @@ void MaquinaDeEstados();
 
 //Motores
 
- extern Gpio pinStepTransmision;
-extern Gpio pinDirTransmision ;
- extern Gpio pinEnableShield   ;
- extern Gpio pinStepMotor       ;
- extern Gpio pinDirMotor;
+extern Gpio pinStepTransmision;
+extern Gpio pinDirTransmision;
+extern Gpio pinEnableShield;
+extern Gpio pinStepMotor;
+extern Gpio pinDirMotor;
 
- extern DRV8825 motorPrincipal;
- extern DRV8825 motorCaja;
+extern DRV8825 motorPrincipal;
+extern DRV8825 motorCaja;
 
 // Botón USR
 extern Gpio btnUsr;
@@ -89,7 +89,6 @@ extern Timer timerDisplayError;
 
 //LCD
 extern Lcd LCD;
-
 
 
 #endif /* APLICACION_MAIN_H_ */

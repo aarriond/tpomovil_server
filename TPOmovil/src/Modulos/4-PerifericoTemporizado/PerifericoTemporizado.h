@@ -7,20 +7,20 @@
 
 #include "main.h"
 
-#define N_PERIF_TEMPORIZADOS  50
+#define N_PERIF_TEMPORIZADOS 50
 
 class PerifericoTemporizado
 {
 public:
-    static PerifericoTemporizado* m_perifericosTemporizados[N_PERIF_TEMPORIZADOS];
-    static uint8_t                m_countPerifericosTemporizados;
+	static PerifericoTemporizado *m_perifericosTemporizados[N_PERIF_TEMPORIZADOS];
+	static uint8_t m_countPerifericosTemporizados;
 
-    void AddPerifericoTemporizado( PerifericoTemporizado* periferico );
+	void AddPerifericoTemporizado(PerifericoTemporizado *periferico);
 
-    virtual void HandlerDelPeriferico( void ) = 0;
+	virtual void HandlerDelPeriferico(void) = 0;
 
-    PerifericoTemporizado();
-    virtual ~PerifericoTemporizado();
+	PerifericoTemporizado();
+	virtual ~PerifericoTemporizado();
 };
 
 #endif /* PERIFERICOTEMPORIZADO_H_ */

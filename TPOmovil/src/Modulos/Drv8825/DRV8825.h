@@ -4,27 +4,31 @@
 #define MODULOS_DRV8825_DRV8825_H_
 
 #include "main.h"
-class DRV8825 {
+class DRV8825
+{
 private:
-    Gpio& m_stepPin;
-    Gpio& m_dirPin;
-    Gpio* m_enablePin;
-    //volatile uint32_t m_pasosRestantes;
-    bool m_nivelStep;
+	Gpio &m_stepPin;
+	Gpio &m_dirPin;
+	Gpio *m_enablePin;
+	//volatile uint32_t m_pasosRestantes;
+	bool m_nivelStep;
 
 public:
-    DRV8825(Gpio& stepPin, Gpio& dirPin, Gpio* enablePin = nullptr);
+	DRV8825(Gpio &stepPin, Gpio &dirPin, Gpio *enablePin = nullptr);
 
-    uint8_t m_cambio;
-    void init(bool dirSentido = true);
+	uint8_t m_cambio;
+	void init(bool dirSentido = true);
 
-    // Inicia un movimiento de N pasos
-    void toggle();
+	// Inicia un movimiento de N pasos
+	void toggle();
 
-    // Método a llamar dentro de la interrupción del CTimer
-    void atenderInterrupcion(void);
+	// Método a llamar dentro de la interrupción del CTimer
+	void atenderInterrupcion(void);
 
-    bool estaMoviendose(void) const { return m_stepPin.GetPin();}
+	bool estaMoviendose(void) const
+	{
+		return m_stepPin.GetPin();
+	}
 };
 
 

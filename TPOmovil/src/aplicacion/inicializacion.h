@@ -9,9 +9,7 @@
 #define APLICACION_INICIALIZACION_H_
 
 #include "main.h"
-void inicializacion( void );
-
-
+void inicializacion(void);
 
 
 #endif /* APLICACION_INICIALIZACION_H_ */

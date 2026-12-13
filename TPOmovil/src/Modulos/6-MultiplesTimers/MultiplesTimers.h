@@ -7,18 +7,20 @@
 
 #include "main.h"
 
-#define MAX_TIMERS  20
+#define MAX_TIMERS 20
 
-class MultiplesTimers {
+class MultiplesTimers
+{
 private:
-    Timer*   m_timers[MAX_TIMERS];
-    uint8_t  m_count;
+	Timer *m_timers[MAX_TIMERS];
+	uint8_t m_count;
+
 public:
-    MultiplesTimers();
-    MultiplesTimers& operator<<( Timer* t );
-    MultiplesTimers& operator<<( Timer& t );
-    void TmrEventosVencidos( void );
-    virtual ~MultiplesTimers();
+	MultiplesTimers();
+	MultiplesTimers &operator<<(Timer *t);
+	MultiplesTimers &operator<<(Timer &t);
+	void TmrEventosVencidos(void);
+	virtual ~MultiplesTimers();
 };
 
 #endif /* MULTIPLESTIMERS_H_ */
