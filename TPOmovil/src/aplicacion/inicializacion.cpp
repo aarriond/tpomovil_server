@@ -55,6 +55,8 @@ Gpio g_d6 (Gpio::PORT0, 30, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pi
 Gpio g_d5 (Gpio::PORT0, 29, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 15
 Gpio g_d4 (Gpio::PORT0, 28, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 14
 Gpio g_rs (Gpio::PORT0, 26, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 12
+Gpio *BusLcd[] = { &g_d4 ,&g_d5 ,&g_d6 ,&g_d7 ,&g_rs,&g_en};
+Lcd LCD(BusLcd);
 
 Timer timerDisplayError(Timer::SEG);
 

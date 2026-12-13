@@ -74,20 +74,37 @@ void EnviarMarcha(char marcha) { // 'R', 'N', '1', '2', '3', '4'
     EnviarTrama(p);
 }
 
+
+void EnviarFalla(uint8_t codigo, const char* desc) {
+    char p[32] = "ERR,";
+    uint8_t i = 4;
+    p[i++] = '0' + codigo;
+    p[i++] = ',';
+    while (*desc && i < 30) {
+        p[i++] = *desc++;
+    }
+    p[i] = '\0';
+    EnviarTrama(p);
+}
+
 //LEE DE QT
 
-void LeerQt(bool& motorEncendido, bool& cruceroActivo) {
+void LeerQt(bool& flagEncendido, bool& flagApagado, bool& flagActCrucero, bool& flagDesactCrucero) {
     static char rx[32];
     if (uartUsb.RxMensaje(rx, 31) != nullptr) {
-        // Verifica "$PWR,X"
         if (rx[0] == '$' && rx[1] == 'P' && rx[2] == 'W' && rx[3] == 'R' && rx[4] == ',') {
-            motorEncendido = (rx[5] == '1');
-            EnviarTrama(motorEncendido ? "PWR,1" : "PWR,0");
+            if (rx[5] == '1') {
+                flagEncendido = true;
+            } else if (rx[5] == '0') {
+                flagApagado = true;
+            }
         }
-        // Verifica "$CRU,X"
         else if (rx[0] == '$' && rx[1] == 'C' && rx[2] == 'R' && rx[3] == 'U' && rx[4] == ',') {
-            cruceroActivo = (rx[5] == '1');
-            EnviarTrama(cruceroActivo ? "CRU,1" : "CRU,0");
+            if (rx[5] == '1') {
+                flagActCrucero = true;
+            } else if (rx[5] == '0') {
+                flagDesactCrucero = true;
+            }
         }
     }
 }

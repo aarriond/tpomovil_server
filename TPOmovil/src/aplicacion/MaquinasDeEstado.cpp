@@ -140,6 +140,11 @@ int CODIGOFALLA = 0;
  static bool pinFallaFisicoPresionado = false;
  static float rpmPedidaAcelerador = 15.0f;
  static float porcentajeFreno = 0.0f;
+ static uint8_t s_marchaActual = 0;
+ static const char* s_strMarcha = "OFF";
+ static const char* s_strNivel  = "---";
+ static bool s_enFalla = false;
+ static uint8_t s_estadoCombustibleQt = 0; // 0:Vacío, 1:Reserva, 2:Cargado, 3:Sobrellenado, 4:Error
 
  /************************************************************************************************************
   *** LECTURA DE POTENCIOMETROS ADC (ACELERADOR Y FRENO)
@@ -176,6 +181,84 @@ int CODIGOFALLA = 0;
      }
  }
 
+ void LCD_ActualizarTablero(void)
+ {
+     if (s_enFalla) return; // No pisar mensajes de error activos
+
+     char linea0[17];
+     char linea1[17];
+
+     // Línea 0: Estado / Marcha actual
+     snprintf(linea0, sizeof(linea0), "MARCHA: %-8s", s_strMarcha);
+     // Línea 1: Nivel de combustible (porcentaje o estado)
+     snprintf(linea1, sizeof(linea1), "COMB: %-10s", s_strNivel);
+
+     LCD.Set(linea0, 0, 0);
+     LCD.Set(linea1, 1, 0);
+ }
+
+
+ static void ActualizarEntradasBotones(void)
+ {
+     static uint8_t cntSubir = 0, cntBajar = 0;
+     static bool estadoSubir = false, estadoBajar = false;
+     static bool prevSubir   = false, prevBajar   = false;
+
+     // 1. Filtro antirrebote (requiere 10 lecturas estables seguidas)
+     if (subirMarcha.GetPin())
+     {
+         if (cntSubir < 10) cntSubir++;
+         else estadoSubir = true;
+     }
+     else
+     {
+         cntSubir = 0;
+         estadoSubir = false;
+     }
+
+     if (bajarMarcha.GetPin())
+     {
+         if (cntBajar < 10) cntBajar++;
+         else estadoBajar = true;
+     }
+     else
+     {
+         cntBajar = 0;
+         estadoBajar = false;
+     }
+
+     if (estadoSubir && !prevSubir) flagSubirSelectora = true;
+     if (estadoBajar && !prevBajar) flagBajarSelectora = true;
+
+     prevSubir = estadoSubir;
+     prevBajar = estadoBajar;
+ }
+
+ static char ObtenerCharMarchaQt(void)
+ {
+     if (s_strMarcha[0] == 'R') return 'R';
+     if (s_strMarcha[0] == '1') return '1';
+     if (s_strMarcha[0] == '2') return '2';
+     if (s_strMarcha[0] == '3') return '3';
+     if (s_strMarcha[0] == '4') return '4';
+     return 'N';
+ }
+
+static void ActualizarTelemetriaQt(void)
+ {
+     static uint16_t divEnvio = 0;
+     if (++divEnvio < 200) return;
+     divEnvio = 0;
+
+     uint8_t porc = (MEDIDA < 0) ? 0 : ((MEDIDA > 100) ? 100 : (uint8_t)MEDIDA);
+     uint16_t kmh = (uint16_t)(rpmTransmision * 0.8f);
+
+     EnviarCombustible(porc, s_estadoCombustibleQt);
+     EnviarVelocidad(kmh);
+     EnviarRpm((uint16_t)rpmMotor);
+     EnviarMarcha(ObtenerCharMarchaQt());
+ }
+
  /************************************************************************************************************
   *** ACCIONES Y TEMPORIZADORES
   ************************************************************************************************************/
@@ -187,16 +270,27 @@ int CODIGOFALLA = 0;
      CTimer0_Init(30);
      motorPrincipal.init(true);
      motorCaja.init(true);
+
+     s_strMarcha = "APAGADO";
+     s_strNivel  = "---";
+     LCD.Set("SISTEMA LISTO   ", 0, 0);
+     LCD.Set("AUTO: APAGADO   ", 1, 0);
  }
 
  static void m_arrancar(void)
  {
      autoEnMarcha = true;
+     s_enFalla   = false;
+	 s_strMarcha = "NEUTRO";
+	 EnviarTrama("PWR,1");
+	 LCD_ActualizarTablero();
+
  }
 
  static void m_avisarNoListo(void)
  {
-     // Informar condicion de arranque rechazado en LCD / Bluetooth
+	 LCD.Set("NO LISTO P/ARRAN", 0, 0);
+	 LCD.Set("VERIFIQUE COND. ", 1, 0);
  }
 
  static void m_apagar(void)
@@ -207,6 +301,14 @@ int CODIGOFALLA = 0;
      rpmTransmision = 0.0f;
      relacionCaja = 0.0f;
      CTimer0_Stop();
+     EnviarTrama("PWR,0");
+     EnviarTrama("CRU,0");
+     s_strMarcha = "APAGADO";
+         if (!s_enFalla)
+         {
+             LCD.Set("AUTO: APAGADO   ", 0, 0);
+             LCD.Set("                ", 1, 0);
+         }
  }
 
  static void t_displayError_005_S(void)
@@ -216,36 +318,74 @@ int CODIGOFALLA = 0;
 
  static void m_displayError(void)
  {
-     // Mostrar CODIGOFALLA (E01 o E02) en LCD
+	 s_enFalla = true;
+
+	     if (CODIGOFALLA == ERROR_COMBUSTION)
+	     {
+	         LCD.Set("ERROR E01:      ", 0, 0);
+	         LCD.Set("FALLA COMBUSTION", 1, 0);
+	     }
+	     else if (CODIGOFALLA == ERROR_MEDICION)
+	     {
+	         LCD.Set("ERROR E02:      ", 0, 0);
+	         LCD.Set("SENSOR COMBUST. ", 1, 0);
+	     }
+	     else
+	     {
+	         LCD.Set("FALLA GENERAL   ", 0, 0);
+	         LCD.Set("DETENIDO        ", 1, 0);
+	     }
  }
 
  static void m_borrarError(void)
  {
      timerDisplayError.TimerStop();
-     CODIGOFALLA = 0;
+     CODIGOFALLA = EN_MARCHA;
+         s_enFalla   = false;
+         s_strMarcha = "APAGADO";
+         LCD.Set("AUTO: APAGADO   ", 0, 0);
+         LCD.Set("                ", 1, 0);
  }
 
  static bool e_displayError(void)
  {
+	 EnviarFalla(1, "COMBUSTION");
+	 EnviarFalla(2, "SENSOR");
      return (!timerDisplayError);
+
  }
 
  static void m_reiniciarMedicion(void)
  {
      nivelVacio = false;
      nivelValidoArranque = false;
+     s_strNivel = "MIDIENDO";
+     LCD_ActualizarTablero();
  }
 
  static void m_informarNivel(void)
  {
      nivelVacio = (MEDIDA <= 0);
      nivelValidoArranque = (MEDIDA > 0 && MEDIDA <= 100);
-     // Actualizar estado de nivel en LCD
+     static char bufNivel[11];
+
+         if (MEDIDA > 100)
+             snprintf(bufNivel, sizeof(bufNivel), "SOBRELL(%d%%)", MEDIDA);
+         else if (MEDIDA >= 20)
+             snprintf(bufNivel, sizeof(bufNivel), "OK (%d%%)", MEDIDA);
+         else if (MEDIDA > 0)
+             snprintf(bufNivel, sizeof(bufNivel), "RESERVA(%d%%)", MEDIDA);
+         else
+             snprintf(bufNivel, sizeof(bufNivel), "VACIO (0%%)");
+
+         s_strNivel = bufNivel;
+         LCD_ActualizarTablero();
  }
 
  static void m_avisarErrorMedicion(void)
  {
      if (CODIGOFALLA == 0) CODIGOFALLA = 2;
+     s_strNivel = "ERR E02";
  }
 
  static void m_detenerMotor(void)
@@ -272,17 +412,24 @@ int CODIGOFALLA = 0;
  static void m_avisarFallaCombustion(void)
  {
      if (CODIGOFALLA == 0) CODIGOFALLA = 1;
+     s_strMarcha = "ERR E01";
  }
 
  static void m_apagarCaja(void)
  {
      relacionCaja = 0.0f;
      rpmTransmision = 0.0f;
+     s_marchaActual = 0;
+         s_strMarcha    = "APAGADO";
+         LCD_ActualizarTablero();
  }
 
  static void m_desacoplar(void)
  {
      relacionCaja = 0.0f;
+     s_marchaActual = 0;
+         s_strMarcha    = "NEUTRO (N)";
+         LCD_ActualizarTablero();
  }
 
  static void m_engranarPrimera(void)
@@ -290,6 +437,9 @@ int CODIGOFALLA = 0;
      relacionCaja = 3.0f;
      rpmTransmision = rpmMotor / relacionCaja;
      motorCaja.init(true);
+     s_marchaActual = 1;
+         s_strMarcha    = "1RA";
+         LCD_ActualizarTablero();
  }
 
  static void m_engranarReversa(void)
@@ -297,6 +447,9 @@ int CODIGOFALLA = 0;
      relacionCaja = 3.0f;
      rpmTransmision = rpmMotor / relacionCaja;
      motorCaja.init(false);
+     s_marchaActual = 0;
+         s_strMarcha    = "REVERSA (R)";
+         LCD_ActualizarTablero();
  }
 
  static void m_subirMarcha(void)
@@ -312,6 +465,16 @@ int CODIGOFALLA = 0;
          periodoMotorUs = (uint32_t)(18750.0f / rpmMotor);
          CTimer0_SetPeriodo(periodoMotorUs);
      }
+
+     if (s_marchaActual < 4) s_marchaActual++;
+         switch (s_marchaActual)
+         {
+             case 2: s_strMarcha = "2DA"; break;
+             case 3: s_strMarcha = "3RA"; break;
+             case 4: s_strMarcha = "4TA"; break;
+             default: break;
+         }
+         LCD_ActualizarTablero();
  }
 
  static void m_bajarMarcha(void)
@@ -327,18 +490,35 @@ int CODIGOFALLA = 0;
          periodoMotorUs = (uint32_t)(18750.0f / rpmMotor);
          CTimer0_SetPeriodo(periodoMotorUs);
      }
+     if (s_marchaActual > 1) s_marchaActual--;
+         switch (s_marchaActual)
+         {
+             case 1: s_strMarcha = "1RA"; break;
+             case 2: s_strMarcha = "2DA"; break;
+             case 3: s_strMarcha = "3RA"; break;
+             default: break;
+         }
+         LCD_ActualizarTablero();
  }
 
  static void m_activarCrucero(void)
  {
      cruceroActivo = true;
      rpmCrucero = rpmMotor;
+     s_strMarcha = "4TA CRUCERO";
+         LCD_ActualizarTablero();
+         EnviarTrama("CRU,1");
  }
 
  static void m_cancelarCrucero(void)
  {
      cruceroActivo = false;
+     s_strMarcha = "4TA";
+     EnviarTrama("CRU,0");
+     LCD_ActualizarTablero();
+
  }
+
 
  /************************************************************************************************************
   *** EVENTOS
@@ -828,9 +1008,12 @@ int CODIGOFALLA = 0;
 
 
      ActualizarEntradasPedalesADC();
+     ActualizarEntradasBotones();
+     LeerQt(flagOrdenEncendido, flagOrdenApagado, flagActivarCrucero, flagDesactivarCrucero);
 
      estados_MedidorCombustible = MedidorCombustible(estados_MedidorCombustible);
      estados_Motor              = Motor(estados_Motor);
      estados_Auto               = Auto(estados_Auto);
      estados_TransmisionCaja    = TransmisionCaja(estados_TransmisionCaja);
+     ActualizarTelemetriaQt();
  }

@@ -18,7 +18,9 @@ void EnviarCombustible(uint8_t porc, uint8_t estado);
 
 void EnviarMarcha(char marcha); // 'R', 'N', '1', '2', '3', '4'
 
-void LeerQt(bool& motorEncendido, bool& cruceroActivo);
+void LeerQt(bool& flagEncendido, bool& flagApagado, bool& flagActCrucero, bool& flagDesactCrucero) ;
+void EnviarFalla(uint8_t codigo, const char* desc);
+
 
 
 
