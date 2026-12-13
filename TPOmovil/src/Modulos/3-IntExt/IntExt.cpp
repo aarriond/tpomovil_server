@@ -7,7 +7,6 @@
 
 #include "main.h"
 
-
 static IntExt* g_intexts[8];
 
 IntExt::IntExt(uint8_t pint, uint8_t port, uint8_t pin, bool tipoIE, polaridad_t polaridad, void (*callback)(void)){
@@ -33,12 +32,10 @@ IntExt::IntExt(uint8_t pint, uint8_t port, uint8_t pin, bool tipoIE, polaridad_t
 
 		g_intexts[m_pint] = this;
 
-		PINT->IST |= (1<<m_pint);
+		PINT->IST = (1<<m_pint);	// IST se limpia escribiendo 1: solo el bit propio
 		NVIC->ISER[0] |= (1 << (NVIC_PININT0_BIT + m_pint));
 	}
 }
-
-
 
 void IntExt::set_flanco(polaridad_t flanco){
 
@@ -49,8 +46,10 @@ void IntExt::set_flanco(polaridad_t flanco){
 	if((flanco == IntExt::ASCENDENTE_ALTO)||(flanco == IntExt::AMBOS_FLANCOS)){
 		PINT->IENR |= (1 << m_pint);//FLANCO ascendente
 	}
-	else{
+	if((flanco == IntExt::DESCENDENTE_BAJO)||(flanco == IntExt::AMBOS_FLANCOS)){
 		PINT->IENF |= (1 << m_pint);//FLANCO descendente
+	}
+	if(flanco == IntExt::DESCENDENTE_BAJO){
 		uint8_t Indice_PortPin ;
 		if(m_port)
 			Indice_PortPin = IOCON_INDEX_PIO1[m_pin];
@@ -73,7 +72,7 @@ void IntExt::set_nivel(polaridad_t nivel){
 }
 
 void IntExt::PINT_IRQHandler(void){
-	PINT->IST |= (1<<m_pint);
+	PINT->IST = (1<<m_pint);	// IST se limpia escribiendo 1: solo el bit propio
 	if(m_callback)
 		m_callback();
 }
@@ -81,8 +80,6 @@ void IntExt::PINT_IRQHandler(void){
 void PININT0_IRQHandler(void){
 	g_intexts[0]->PINT_IRQHandler();
 }
-
-
 
 void PININT1_IRQHandler(void){
 	g_intexts[1]->PINT_IRQHandler();
@@ -103,8 +100,6 @@ void PININT4_IRQHandler(void){
 void PININT5_IRQHandler(void){
 	g_intexts[5]->PINT_IRQHandler();
 }
-
-
 
 void PININT6_IRQHandler(void){
 	g_intexts[6]->PINT_IRQHandler();

@@ -130,14 +130,12 @@ int CODIGOFALLA = 0;
  // Flags de eventos (se consumen al evaluarse)
  static bool flagOrdenEncendido = false;
  static bool flagOrdenApagado = false;
- static volatile bool flagFallaMecanicaPINT = false;
  static bool flagSubirSelectora = false;
  static bool flagBajarSelectora = false;
  static bool flagActivarCrucero = false;
  static bool flagDesactivarCrucero = false;
 
  // Variables de sensores / pedales
- static bool pinFallaFisicoPresionado = false;
  static float rpmPedidaAcelerador = 15.0f;
  static float porcentajeFreno = 0.0f;
  static uint8_t s_marchaActual = 0;
@@ -200,33 +198,13 @@ int CODIGOFALLA = 0;
 
  static void ActualizarEntradasBotones(void)
  {
-     static uint8_t cntSubir = 0, cntBajar = 0;
-     static bool estadoSubir = false, estadoBajar = false;
      static bool prevSubir   = false, prevBajar   = false;
 
-     // 1. Filtro antirrebote (requiere 10 lecturas estables seguidas)
-     if (subirMarcha.GetPin())
-     {
-         if (cntSubir < 10) cntSubir++;
-         else estadoSubir = true;
-     }
-     else
-     {
-         cntSubir = 0;
-         estadoSubir = false;
-     }
+     // Estado ya filtrado (antirrebote por tiempo en botonesMarcha / DigitalInputs)
+     bool estadoSubir = BotonSubirMarchaPresionado();
+     bool estadoBajar = BotonBajarMarchaPresionado();
 
-     if (bajarMarcha.GetPin())
-     {
-         if (cntBajar < 10) cntBajar++;
-         else estadoBajar = true;
-     }
-     else
-     {
-         cntBajar = 0;
-         estadoBajar = false;
-     }
-
+     // Evento al apretar: flanco de suelto a apretado
      if (estadoSubir && !prevSubir) flagSubirSelectora = true;
      if (estadoBajar && !prevBajar) flagBajarSelectora = true;
 
@@ -529,7 +507,7 @@ static void ActualizarTelemetriaQt(void)
  static bool s_combustibleVacio(void)      { return nivelVacio; }
  static bool s_errorDetectado(void)        { return (CODIGOFALLA != 0); }
  static bool s_nivelAnomalo(void)          { return false; /* HC-SR04 */ }
- static bool s_interrupcionSecuencia(void) { bool e = flagFallaMecanicaPINT; flagFallaMecanicaPINT = false; return e; }
+ static bool s_interrupcionSecuencia(void) { return HayFallaSecuencia(); }  // PINT0: pulsador de falla
  static bool s_finPaso(void)               { return false; /* LEDs RGB */ }
  static bool s_subirSelectora(void)        { bool e = flagSubirSelectora; flagSubirSelectora = false; return e; }
  static bool s_bajarSelectora(void)        { bool e = flagBajarSelectora; flagBajarSelectora = false; return e; }
@@ -550,7 +528,7 @@ static void ActualizarTelemetriaQt(void)
  static bool s_isReadyArranque(void)
  {
 
-     return (nivelValidoArranque && (CODIGOFALLA == 0) && !pinFallaFisicoPresionado && s_freno() && !s_acelerando());
+     return (nivelValidoArranque && (CODIGOFALLA == 0) && !PulsadorFallaPresionado() && s_freno() && !s_acelerando());
  }
 
  static bool s_subirMarcha(void)

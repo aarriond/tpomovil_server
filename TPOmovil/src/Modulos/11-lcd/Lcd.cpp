@@ -156,6 +156,10 @@ void Lcd::HandlerDelPeriferico( void )
 		else
 			m_bus[LCD_RS]->SetPin();		// Dato
 
+		// TODO: mover el pulso de EN. Este handler corre dentro de la ISR del SysTick y el ancho
+		// del pulso depende de cuánto tardan estas llamadas (no está garantizado el mínimo del
+		// HD44780). Alternativa: subir EN en este tick y bajarlo en el siguiente, como el TRIGGER
+		// del hcsr04, y así no depender de demoras por software.
 		// Demora para asegurar el pulso de EN
 		m_bus[LCD_EN]->SetPin();
 		m_bus[LCD_EN]->SetPin();

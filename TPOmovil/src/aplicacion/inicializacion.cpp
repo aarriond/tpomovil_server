@@ -9,7 +9,8 @@
  void inicializacion( void )
 {
     inicOScilador();
-    Inicializar_SysTick( FREQ_SYSTICK );
+    SysTick_InstalarCallback(Scheduler);
+    InicializarSysTick( FREQ_SYSTICK );
 }
 
 //LedCilindros motorCilindros(matrizRGBW);
@@ -33,16 +34,14 @@ Gpio LED_B(Gpio::PORT1, 1, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH);
  DRV8825 motorCaja(pinStepTransmision, pinDirTransmision, &pinEnableShield);
 
 //Switches - cambios e interrupción de secuencia
-IntExt interrucionSecuenciaIntExt (0, 0, 0, IntExt::FLANCO, IntExt::AMBOS_FLANCOS, isrInterrupcion);
-Gpio subirMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
-Gpio bajarMarcha (Gpio::PORT0,  4, Gpio::PULLUP,   Gpio::INPUT,  Gpio::HIGH);
+IntExt interrupcionSecuenciaIntExt (0, 0, 0, IntExt::FLANCO, IntExt::DESCENDENTE_BAJO, isrInterrupcion); // al apretar; IntExt pone el pull-up
+// Botones de marcha: en botonesMarcha.cpp (DigitalInputs con antirrebote)
 
 //USART
 Uart uartUsb(0, 0, 25, 0, 24, 9600, Uart::ocho_bits, Uart::NoParidad, 128, 128);
 
 //HC-SR04 ultrasonido
-//IntExt echoUltrasonido (1, 0, 22, IntExt::FLANCO, IntExt::AMBOS_FLANCOS, isrEcho);
-Gpio triggerUltrasonido (Gpio::PORT0, 21, Gpio::PUSHPULL, Gpio::OUTPUT, Gpio::HIGH); // BRK pin 6
+hcsr04 ultrasonido (Gpio::PORT0, 21, 1, Gpio::PORT0, 22); // TRIGGER P0.21 (BRK pin 6), ECHO P0.22 (BRK pin 7) en PINT1
 
 //Potenciometros - ADC
 AnalogInput adcAcelerador(1, AnalogInput::PROMEDIO);

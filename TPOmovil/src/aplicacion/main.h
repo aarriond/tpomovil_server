@@ -31,6 +31,7 @@
 #include "Potenciometro.h"
 #include "Uart.h"
 #include"interrupcionSecuencia.h"
+#include "botonesMarcha.h"
 #include "hcsr04.h"
 #include "swm.h"
 #include "MaquinaDeEstados.h"
@@ -88,9 +89,6 @@ extern Timer timerDisplayError;
 
 //LCD
 extern Lcd LCD;
-//botones subir y bajar marcha
-extern Gpio subirMarcha;
-extern Gpio bajarMarcha;
 
 
 
