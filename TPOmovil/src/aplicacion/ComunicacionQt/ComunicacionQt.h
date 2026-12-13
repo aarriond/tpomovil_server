@@ -1,5 +1,5 @@
 /*
- * ComunicacionQT.h
+ * ComunicacionQt.h
  *
  *  Created on: 11 dic 2026
  *      Author: sofia

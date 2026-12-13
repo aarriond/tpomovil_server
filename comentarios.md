@@ -99,7 +99,7 @@ Entre paréntesis van los tests de `tests/` que muestran cada punto. Se corren c
 - **El paso avanza por su cuenta** con un período fijo pasado a `prueba()`. La spec pide que avance la FSM Motor con `m_avanzarPaso()` al recibir `s_finPaso`, y que al arrancar se cargue el paso 2 (ADMISION).
 - **El primer barrido enciende el cilindro 2**: `m_cilindroActual` arranca en 0 y `barridoMultiplexacion()` lo incrementa antes de encender. Solo afecta al primer barrido. (Visto al armar `pruebas/PruebaLedCilindros`.)
 - **Nombres invertidos.** `m_anodos` son los `EN_C1..4` y `m_catodos` los `LED_R/G/B`; según la spec y el esquemático, `EN_Cx` son los cátodos (LED cátodo común). La lógica (`true` = encendido) igual es correcta porque los dos lados son activos en alto.
-- **Restos de edición**: comentarios `[cite: 2]` en la tabla y en `prueba()`; el link de la spec apunta a `src/Modulos/LedCilindros/` y el módulo está en `src/aplicacion/LedCilindros/`.
+- **Restos de edición**: comentarios `[cite: 2]` en la tabla y en `prueba()`.
 
 ### IntExt
 Todo el TPO usa modo flanco, así que los defectos de modo nivel no afectan hoy.
@@ -149,3 +149,4 @@ Todo el TPO usa modo flanco, así que los defectos de modo nivel no afectan hoy.
 - `systick.cpp`: `Scheduler()` recorre los periféricos temporizados y se instala con `SysTick_InstalarCallback`; `InicializarSysTick` usa `ms` y rechaza 0; tipo de `pf_sysTickCallback` corregido.
 - `src/archive/` borrada: duplicaba `main`, `PerifericoTemporizado` y `Timer` en el build.
 - Pines de `IntExt` según el esquemático: PINT_FALLA P0.0, ECHO P0.22.
+- Link a `LedCilindros` en la spec: apuntaba a `src/Modulos/LedCilindros/`; ahora a `src/aplicacion/LedCilindros/`.

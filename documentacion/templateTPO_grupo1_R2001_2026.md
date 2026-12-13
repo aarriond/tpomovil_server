@@ -430,7 +430,7 @@ El motor está representado por dos bloques funcionales:
 
 ##### Codificación binaria de colores y máscaras de bits (Software)
 
-Para el gobierno de la secuencia en el firmware ([`LedCilindros`](../TPOmovil/src/Modulos/LedCilindros/LedCilindros.h)), los estados de conmutación de cada cilindro se representan mediante **máscaras de bits (bitmasks)** binarias de 1 byte y no mediante números de paso (los pasos de la secuencia corresponden únicamente a los índices de fila 0, 1, 2 y 3):
+Para el gobierno de la secuencia en el firmware ([`LedCilindros`](../TPOmovil/src/aplicacion/LedCilindros/LedCilindros.h)), los estados de conmutación de cada cilindro se representan mediante **máscaras de bits (bitmasks)** binarias de 1 byte y no mediante números de paso (los pasos de la secuencia corresponden únicamente a los índices de fila 0, 1, 2 y 3):
 
 | Color | Tiempo del motor | Canal / Bit | Valor decimal ($2^n$) | Valor binario (`B3 B2 B1 B0`) |
 | :---: | :---: | :---: | :---: | :---: |
