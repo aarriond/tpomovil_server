@@ -33,6 +33,7 @@
 #include "interrupcionSecuencia.h"
 #include "botonesMarcha.h"
 #include "hcsr04.h"
+#include "medidorNivel.h"
 #include "swm.h"
 #include "MaquinaDeEstados.h"
 #include "Lcd.h"
@@ -77,7 +78,7 @@ extern Gpio g_d6;
 extern Gpio g_d7;
 
 // HC-SR04
-extern Gpio TRIGGERultrasonido;
+extern hcsr04 ultrasonido;
 
 //ADC
 extern AnalogInput adcAcelerador;

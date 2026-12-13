@@ -4,10 +4,6 @@
 
 #include "main.h"
 
-// SCB->ICSR: bit PENDSTSET indica un tick del SysTick pendiente de atender
-#define SCB_ICSR (*((volatile uint32_t *)(SCB_BASE + 0x04UL)))
-#define SCB_ICSR_PENDSTSET (1UL << 26)
-
 hcsr04 *hcsr04::s_instancia = nullptr;
 
 hcsr04::hcsr04(uint8_t portTrig, uint8_t pinTrig,
@@ -37,6 +33,12 @@ void hcsr04::HandlerDelPeriferico(void)
 {
 	m_ms++;
 
+	// Leer CTRL limpia COUNTFLAG. Desde acá, COUNTFLAG = 1 significa "el SysTick recargó
+	// y ese tick todavía no se atendió" (lo usa Timestamp). Ningún otro código debe leer
+	// SysTick->CTRL, porque borraría la bandera.
+	uint32_t ctrl = SysTick->CTRL;
+	(void)ctrl;
+
 	// Fin del pulso de TRIGGER: duró un tick
 	if (m_triggerAlto)
 	{
@@ -45,6 +47,14 @@ void hcsr04::HandlerDelPeriferico(void)
 	}
 
 	m_cuentaTrigger++;
+
+	// ECHO no subió a tiempo: se descarta este disparo
+	if (m_armado && !m_subidaVista && m_cuentaTrigger >= TIMEOUT_SUBIDA_MS)
+	{
+		m_armado = false;
+		m_sinRespuesta = true;
+	}
+
 	if (m_cuentaTrigger >= PERIODO_TRIGGER_MS)
 	{
 		m_cuentaTrigger = 0;
@@ -88,14 +98,15 @@ void hcsr04::AtenderFlanco(void)
 /*
  * Tiempo actual en cuentas del SysTick: ms * CUENTAS_POR_MS + cuentas transcurridas del ms en curso.
  * Se llama desde la ISR del PINT: con igual prioridad el SysTick no la interrumpe, así que m_ms no
- * avanza acá adentro. Si el contador ya recargó (tick pendiente), se relee CURR y se suma ese ms.
+ * avanza acá adentro. Si el contador ya recargó (COUNTFLAG = 1: tick todavía no atendido),
+ * se relee CURR y se suma ese ms. HandlerDelPeriferico limpia COUNTFLAG en cada tick.
  */
 uint32_t hcsr04::Timestamp(void)
 {
 	uint32_t ms = m_ms;
 	uint32_t curr = SysTick->CURR;
 
-	if (SCB_ICSR & SCB_ICSR_PENDSTSET)
+	if (SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk)
 	{
 		curr = SysTick->CURR;
 		ms++;

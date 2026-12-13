@@ -13,6 +13,7 @@
 #include "main.h"
 
 #define PERIODO_TRIGGER_MS 100
+#define TIMEOUT_SUBIDA_MS 5                // ECHO tiene que subir antes de este tiempo desde el TRIGGER
 #define CUENTAS_POR_MS (FREQ_CLOCK / 1000) // recarga del SysTick + 1
 
 class hcsr04 : public PerifericoTemporizado
@@ -25,7 +26,7 @@ public:
 
 	bool HayMedicion(void) const;
 	uint32_t GetCuentasEcho(void); // ancho del ECHO en cuentas; baja HayMedicion
-	bool SinRespuesta(void);       // true si un ECHO no terminó antes del siguiente TRIGGER
+	bool SinRespuesta(void);       // true si ECHO no subió en TIMEOUT_SUBIDA_MS o no terminó antes del siguiente TRIGGER
 
 	virtual ~hcsr04();
 

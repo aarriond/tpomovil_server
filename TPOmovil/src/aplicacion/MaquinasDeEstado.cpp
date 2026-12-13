@@ -113,7 +113,6 @@ static void m_cancelarCrucero(void);
 /************************************************************************************************************
  *** VARIABLES GLOBALES Y PRIVADAS
  ************************************************************************************************************/
-int MEDIDA = -1;
 int CODIGOFALLA = 0;
 
 // Variables internas de estado
@@ -342,6 +341,7 @@ static bool e_displayError(void)
 
 static void m_reiniciarMedicion(void)
 {
+	ReiniciarMedidorNivel();
 	nivelVacio = false;
 	nivelValidoArranque = false;
 	s_strNivel = "MIDIENDO";
@@ -557,7 +557,7 @@ static bool s_errorDetectado(void)
 }
 static bool s_nivelAnomalo(void)
 {
-	return false; /* HC-SR04 */
+	return NivelAnomalo();
 }
 static bool s_interrupcionSecuencia(void)
 {
@@ -1069,6 +1069,7 @@ void MaquinaDeEstados(void)
 
 	ActualizarEntradasPedalesADC();
 	ActualizarEntradasBotones();
+	ActualizarMedidorNivel(autoEnMarcha);
 	LeerQt(flagOrdenEncendido, flagOrdenApagado, flagActivarCrucero, flagDesactivarCrucero);
 
 	estados_MedidorCombustible = MedidorCombustible(estados_MedidorCombustible);
