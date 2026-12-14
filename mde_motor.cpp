@@ -1,95 +1,87 @@
 #include "mde_motor.h"
 #include <iostream>
 
-typedef int (*estado_motor_fn)(mde_motor_t& mde, SenialesVehiculo& seniales);
 
-static SenialesVehiculo* p_seniales_motor = 0;
-
-static void accion(void (*fn)(void)) {
+static void accion(void (*fn)(mde_motor_t&), mde_motor_t& mde) {
     if (fn != 0) {
-        fn();
+        fn(mde);
     }
 }
 
-// acciones puntuales del motor
-static void act_detener_motor(void) {
+static void act_detener_motor(mde_motor_t& /*mde*/) {
     std::cout << "[MOTOR] m_detenerMotor()\n";
 }
 
-static void act_arrancar_motor(void) {
+static void act_arrancar_motor(mde_motor_t& /*mde*/) {
     std::cout << "[MOTOR] m_arrancarMotor()\n";
 }
 
-static void act_avanzar_paso(void) {
+static void act_avanzar_paso(mde_motor_t& /*mde*/) {
     std::cout << "[MOTOR] m_avanzarPaso()\n";
 }
 
-static void act_falla_combustion(void) {
-    if (p_seniales_motor != 0) {
-        p_seniales_motor->s_errorCombustion = true;
+static void act_falla_combustion(mde_motor_t& mde) {
+    if (mde.seniales != 0) {
+        mde.seniales->s_errorCombustion = true;
     }
     std::cout << "[MOTOR] m_detenerMotor() + m_avisarFallaCombustion()\n";
 }
 
-static int evaluar_tiempo(SenialesVehiculo& seniales, int estado_actual, int siguiente_estado) {
-    if (!seniales.s_autoEnMarcha) {
-        accion(&act_detener_motor);
+
+static int evaluar_tiempo(mde_motor_t& mde,
+                          SenialesVehiculo& s,
+                          int estado_actual,
+                          int siguiente_estado) {
+    if (!s.s_autoEnMarcha) {
+        accion(&act_detener_motor, mde);
         return APAGADO_MOTOR;
     }
-    if (seniales.s_interrupcionSecuencia && seniales.s_autoEnMarcha) {
-        accion(&act_falla_combustion);
+    if (s.s_interrupcionSecuencia && s.s_autoEnMarcha) {
+        accion(&act_falla_combustion, mde);
         return ERROR_COMBUSTION;
     }
-    if (seniales.s_finPaso) {
-        accion(&act_avanzar_paso);
+    if (s.s_finPaso) {
+        accion(&act_avanzar_paso, mde);
         return siguiente_estado;
     }
     return estado_actual;
 }
 
-// comprobacion del estado APAGADO_MOTOR
-static int comprobar_apagado_motor(mde_motor_t& mde, SenialesVehiculo& seniales) {
-    (void)mde;
-    if (seniales.s_autoEnMarcha) {
-        accion(&act_arrancar_motor);
+
+static int comprobar_apagado_motor(mde_motor_t& mde, SenialesVehiculo& s) {
+    if (s.s_autoEnMarcha) {
+        accion(&act_arrancar_motor, mde);
         return ADMISION;
     }
     return APAGADO_MOTOR;
 }
 
-// comprobacion del estado ADMISION
-static int comprobar_admision(mde_motor_t& mde, SenialesVehiculo& seniales) {
-    (void)mde;
-    return evaluar_tiempo(seniales, ADMISION, COMPRESION);
+static int comprobar_admision(mde_motor_t& mde, SenialesVehiculo& s) {
+    return evaluar_tiempo(mde, s, ADMISION, COMPRESION);
 }
 
-// comprobacion del estado COMPRESION
-static int comprobar_compresion(mde_motor_t& mde, SenialesVehiculo& seniales) {
-    (void)mde;
-    return evaluar_tiempo(seniales, COMPRESION, EXPLOSION);
+static int comprobar_compresion(mde_motor_t& mde, SenialesVehiculo& s) {
+    return evaluar_tiempo(mde, s, COMPRESION, EXPLOSION);
 }
 
-// comprobacion del estado EXPLOSION
-static int comprobar_explosion(mde_motor_t& mde, SenialesVehiculo& seniales) {
-    (void)mde;
-    return evaluar_tiempo(seniales, EXPLOSION, ESCAPE);
+static int comprobar_explosion(mde_motor_t& mde, SenialesVehiculo& s) {
+    return evaluar_tiempo(mde, s, EXPLOSION, ESCAPE);
 }
 
-// comprobacion del estado ESCAPE
-static int comprobar_escape(mde_motor_t& mde, SenialesVehiculo& seniales) {
-    (void)mde;
-    return evaluar_tiempo(seniales, ESCAPE, ADMISION);
+static int comprobar_escape(mde_motor_t& mde, SenialesVehiculo& s) {
+    return evaluar_tiempo(mde, s, ESCAPE, ADMISION);
 }
 
-// comprobacion del estado ERROR_COMBUSTION
-static int comprobar_error_combustion(mde_motor_t& mde, SenialesVehiculo& seniales) {
+static int comprobar_error_combustion(mde_motor_t& mde, SenialesVehiculo& s) {
     (void)mde;
-    if (!seniales.s_autoEnMarcha) {
-        seniales.s_errorCombustion = false;
+    if (!s.s_autoEnMarcha) {
+        s.s_errorCombustion = false;
         return APAGADO_MOTOR;
     }
     return ERROR_COMBUSTION;
 }
+
+typedef int (*estado_motor_fn)(mde_motor_t&, SenialesVehiculo&);
 
 static estado_motor_fn tabla_estados_motor[CANTIDAD_ESTADOS_MOTOR] = {
     comprobar_apagado_motor,
@@ -100,31 +92,32 @@ static estado_motor_fn tabla_estados_motor[CANTIDAD_ESTADOS_MOTOR] = {
     comprobar_error_combustion
 };
 
-void mde_motor_init(mde_motor_t& mde, SenialesVehiculo& seniales) {
-    p_seniales_motor = &seniales;
-    seniales.s_errorCombustion = false;
-    mde.estado = APAGADO_MOTOR;
-    accion(&act_detener_motor);
+
+mde_motor_t::mde_motor_t()
+    : estado(APAGADO_MOTOR),
+      seniales(0)
+{
 }
 
-void mde_motor_update(mde_motor_t& mde, SenialesVehiculo& seniales) {
-    p_seniales_motor = &seniales;
 
-    if (mde.estado < APAGADO_MOTOR || mde.estado >= CANTIDAD_ESTADOS_MOTOR) {
-        mde.estado = APAGADO_MOTOR;
+void mde_motor_t::init(SenialesVehiculo& sen) {
+    seniales = &sen;
+    sen.s_errorCombustion = false;
+    estado = APAGADO_MOTOR;
+    accion(&act_detener_motor, *this);
+}
+
+
+void mde_motor_t::update() {
+    if (seniales == 0) {
+        return; // sin señales asociadas, no hay nada que hacer
     }
 
-    switch (mde.estado) {
-        case APAGADO_MOTOR:
-        case ADMISION:
-        case COMPRESION:
-        case EXPLOSION:
-        case ESCAPE:
-        case ERROR_COMBUSTION:
-            mde.estado = tabla_estados_motor[mde.estado](mde, seniales);
-            break;
-        default:
-            mde.estado = APAGADO_MOTOR;
-            break;
+    SenialesVehiculo& s = *seniales;
+
+    if (estado < APAGADO_MOTOR || estado >= CANTIDAD_ESTADOS_MOTOR) {
+        estado = APAGADO_MOTOR;
     }
+
+    estado = tabla_estados_motor[estado](*this, s);
 }

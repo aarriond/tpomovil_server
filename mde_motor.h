@@ -3,7 +3,7 @@
 
 #include "seniales_vehiculo.h"
 
-enum estado_motor_t 
+enum estado_motor_t
 {
     APAGADO_MOTOR = 0,
     ADMISION,
@@ -14,12 +14,21 @@ enum estado_motor_t
     CANTIDAD_ESTADOS_MOTOR
 };
 
-struct mde_motor_t 
+struct mde_motor_t
 {
     int estado;
-};
 
-void mde_motor_init(mde_motor_t& mde, SenialesVehiculo& seniales);
-void mde_motor_update(mde_motor_t& mde, SenialesVehiculo& seniales);
+    
+    SenialesVehiculo* seniales;
+
+    
+    mde_motor_t();
+
+    
+    void init(SenialesVehiculo& sen);
+
+    
+    void update();
+};
 
 #endif /* MDE_MOTOR_H */

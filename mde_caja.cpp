@@ -9,7 +9,7 @@ static void accion(void (*fn)(void)) {
     }
 }
 
-// acciones puntuales de la caja
+
 static void act_apagar_caja(void) {
     std::cout << "[CAJA] m_apagarCaja()\n";
 }
@@ -47,7 +47,7 @@ static void act_cancelar_y_neutro(void) {
     act_desacoplar_caja();
 }
 
-// comprobacion del estado APAGADA
+
 static int comprobar_apagada_caja(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_autoEnMarcha) {
@@ -57,7 +57,7 @@ static int comprobar_apagada_caja(mde_caja_t& mde, SenialesVehiculo& seniales) {
     return APAGADA;
 }
 
-// comprobacion del estado NEUTRO
+
 static int comprobar_neutro(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_subirSelectora && seniales.s_cajaDetenida && seniales.s_freno) {
@@ -71,7 +71,7 @@ static int comprobar_neutro(mde_caja_t& mde, SenialesVehiculo& seniales) {
     return NEUTRO;
 }
 
-// comprobacion del estado PRIMERA_VELOCIDAD
+
 static int comprobar_primera_velocidad(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_bajarSelectora) {
@@ -85,7 +85,7 @@ static int comprobar_primera_velocidad(mde_caja_t& mde, SenialesVehiculo& senial
     return PRIMERA_VELOCIDAD;
 }
 
-// comprobacion del estado SEGUNDA_VELOCIDAD
+
 static int comprobar_segunda_velocidad(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_bajarSelectora) {
@@ -103,7 +103,7 @@ static int comprobar_segunda_velocidad(mde_caja_t& mde, SenialesVehiculo& senial
     return SEGUNDA_VELOCIDAD;
 }
 
-// comprobacion del estado TERCERA_VELOCIDAD
+
 static int comprobar_tercera_velocidad(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_bajarSelectora) {
@@ -121,7 +121,7 @@ static int comprobar_tercera_velocidad(mde_caja_t& mde, SenialesVehiculo& senial
     return TERCERA_VELOCIDAD;
 }
 
-// comprobacion del estado CUARTA_VELOCIDAD
+
 static int comprobar_cuarta_velocidad(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_bajarSelectora) {
@@ -140,7 +140,7 @@ static int comprobar_cuarta_velocidad(mde_caja_t& mde, SenialesVehiculo& seniale
     return CUARTA_VELOCIDAD;
 }
 
-// comprobacion del estado CUARTA_CRUCERO
+
 static int comprobar_cuarta_crucero(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_bajarSelectora) {
@@ -154,7 +154,7 @@ static int comprobar_cuarta_crucero(mde_caja_t& mde, SenialesVehiculo& seniales)
     return CUARTA_CRUCERO;
 }
 
-// comprobacion del estado MARCHA_ATRAS
+
 static int comprobar_marcha_atras(mde_caja_t& mde, SenialesVehiculo& seniales) {
     (void)mde;
     if (seniales.s_bajarSelectora || seniales.s_subirSelectora) {

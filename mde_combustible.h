@@ -3,7 +3,7 @@
 
 #include "seniales_vehiculo.h"
 
-enum estado_combustible_t 
+enum estado_combustible_t
 {
     SIN_MEDIDA = 0,
     SOBRELLENADO,
@@ -14,12 +14,21 @@ enum estado_combustible_t
     CANTIDAD_ESTADOS_COMBUSTIBLE
 };
 
-struct mde_combustible_t 
+struct mde_combustible_t
 {
     int estado;
+
+   
+    SenialesVehiculo* seniales;
+
+   
+    mde_combustible_t();
+
+    
+    void init(SenialesVehiculo& sen);
+
+    
+    void update();
 };
 
-void mde_combustible_init(mde_combustible_t& mde, SenialesVehiculo& seniales);
-void mde_combustible_update(mde_combustible_t& mde, SenialesVehiculo& seniales);
-
-#endif /* MDE_COMBUSTIBLE_H */
+#endif /* MDE_COMBUSTIBLE_H */IBLE_H */

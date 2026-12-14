@@ -15,9 +15,18 @@ struct mde_auto_t {
     int estado;
     Timer tmrDisplayError;
     bool esperandoDisplayError;
-};
 
-void mde_auto_init(mde_auto_t& mde, SenalesVehiculo& seniales);
-void mde_auto_update(mde_auto_t& mde, SenalesVehiculo& seniales);
+    
+    SenialesVehiculo* seniales;
+
+    
+    mde_auto_t();
+
+    
+    void init(SenialesVehiculo& sen);
+
+    
+    void update();
+};
 
 #endif /* MDE_AUTO_H */
