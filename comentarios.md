@@ -55,7 +55,7 @@ Entre paréntesis van los tests de `tests/` que muestran cada punto. Se corren c
 ### Hardware e inicialización (`inicializacion.cpp`)
 - **UART en los pines del USB, no en los del HC-05.** `Uart uartUsb(0, 0, 25, 0, 24, ...)` pone TX en P0.25 y RX en P0.24, que es el puerto serie virtual de la BRK por USB. La spec (mapa de pines) y el esquemático piden TX en P0.24 (→ RXD del HC-05) y RX en P0.11 (← TXD del HC-05, *open-drain* con pull-up externo R32). Si la configuración actual es a propósito para probar por USB, conviene dejarlo indicado y tener lista la de la placa.
 - **P0.10 sin configurar.** La spec pide dejarlo como salida en 0: es *open-drain* real, sin pull-up, y queda flotante.
-- **Motores habilitados con el auto apagado.** `m_inicializarAuto()` llama a `motorPrincipal.init(true)` y `motorCaja.init(true)`, que habilitan los drivers desde el reset. La spec los habilita en `m_arrancarMotor()`.
+- **Motores habilitados con el auto apagado y polaridad de `STEP`.** `m_inicializarAuto()` llama a `motorPrincipal.init(true)` y `motorCaja.init(true)`, que habilitan los drivers desde el reset (la spec los habilita en `m_arrancarMotor()`). Además, `pinStepMotor` y `pinStepTransmision` están declarados con actividad `Gpio::LOW` (`ClrPin()` los deja en alto en reposo), y como `ENABLE_SHIELD` (`P0.18`) es compartido, en `NEUTRO` `motorCaja` queda energizado con corriente de retención (zumbido/calentamiento normal del DRV8825: regular `Vref` al mínimo necesario y deshabilitar el shield con el auto apagado o en falla).
 
 ### Máquinas de estado (`MaquinasDeEstado.cpp`)
 - **`m_displayError` compara con ids de estado** (líneas 308 y 313: `ERROR_COMBUSTION` y `ERROR_MEDICION` valen 6; los códigos de falla son 1 y 2). El LCD siempre muestra "FALLA GENERAL" en vez de E01 o E02. (`motor_falla_e01_se_informa_en_el_lcd`, `nivel_e02_*`, `auto_falla_muestra_codigo_5_s_y_vuelve_a_apagado`)
@@ -75,10 +75,11 @@ Entre paréntesis van los tests de `tests/` que muestran cada punto. Se corren c
   - Nivel: `bufNivel[11]` admite 10 caracteres; `"SOBRELL(%d%%)"` tiene 13 o más y `"RESERVA(%d%%)"` 11 o 12 (aviso de g++ `-Wformat-truncation`).
 - **`m_reiniciarMedicion()` muestra "MIDIENDO"**, una etiqueta vieja: el estado de la spec es `SIN_MEDIDA`.
 
-### Comunicación (`Uart`, `cola_circular`)
-- **`ColaCircular::push` no controla el lleno.** Con la cola llena, `inxIn` alcanza a `inxOut` y la cola queda "vacía" (se pierde todo); además solo entran `tam - 1`. Es lo que convierte la saturación de TX en tramas corruptas. (`drv_uart_tx_llena_exactamente_la_cola_no_pierde_datos`)
+### Comunicación (`Uart`, `cola_circular`, `ComunicacionQt`)
+- **`ColaCircular::push` no controla el lleno.** Con la cola llena, `inxIn` alcanza a `inxOut` y la cola queda "vacía" (se pierde todo); además solo entran `tam - 1`. Es lo que convierte la saturación de TX en tramas corruptas. En comunicaciones UART, al llenarse `push` debe descartar el byte nuevo y devolver `0` (no sobreescribir, porque cortaría tramas en curso y competiría con la ISR por `m_inxOut`). En RX conviene que `LeerQt` vacíe `m_rx` en un `while` en vez de sacar 1 byte por vuelta del lazo. (`drv_uart_tx_llena_exactamente_la_cola_no_pierde_datos`)
 - **`Uart::RxMensaje` usa un contador `static`** compartido por todas las instancias de `Uart` y no termina el texto con `'\0'`. Si se llama con otro buffer o desde otra UART, sigue escribiendo donde quedó la anterior. (Visto al armar `pruebas/PruebaBluetooth`.)
 - **`Uart::Transmit` y `m_flagTx`** (riesgo, sin comprobar): el lazo lee y escribe `m_flagTx` sin deshabilitar la interrupción de TX. Si la ISR vacía la cola y baja el flag entre la lectura y el `push`, la transmisión podría quedar detenida hasta el próximo `Transmit`. En el simulador no apareció.
+- **`EnviarFalla` vs `trama[32]`** (`ComunicacionQt.cpp`): `EnviarFalla` admite hasta 30 bytes en `p[32]`, pero `EnviarTrama` suma 5 bytes (`$*XX\n`) en `trama[32]`; con `"COMBUSTION"` y `"SENSOR"` entra, pero un texto descriptivo más largo desbordaría el buffer.
 
 ### ADC (`Adc2025`, `Potenciometro`)
 - **Solo el primer objeto `AnalogInput` configura el hardware.** La bandera `static m_inicializar` hace que el segundo (canal 3, freno, P0.23) no habilite su pin en la SWM ni se agregue a la secuencia A: el freno nunca se convierte. Separar lo que se hace una vez de lo que se hace por canal.
@@ -122,7 +123,7 @@ Todo el TPO usa modo flanco, así que los defectos de modo nivel no afectan hoy.
 - **CTIMER0 cuenta `MR0 + 1`**: `CTimer0_Config(100)` da 101 µs; cargar `MR[0] = periodo_us - 1`. (`drv_ctimer_periodo_en_microsegundos`)
 - **`DRV8825::atenderInterrupcion` nunca baja STEP**: da un solo flanco en lugar de un pulso por llamada. (`drv_drv8825_*`)
 - **`DRV8825::estaMoviendose` devuelve el nivel de STEP**, no si el motor gira: con *toggle* vale 1 la mitad del tiempo, y detenido depende de dónde quedó el pin.
-- **`CTimer0_Stop` no reinicia TC y `CTimer0_Config` no lo controla.** Si se detiene con TC alto y se vuelve a configurar con un MR0 menor, TC pasa de largo y el primer match llega recién al dar la vuelta (2^32 µs, ~71 min). `CTimer0_SetPeriodo` sí lo corrige; `Config` o `Stop` deberían poner TC en 0. (Visto al armar `pruebas/PruebaMotores`.)
+- **`CTimer0_Stop` no reinicia TC y `CTimer0_Config` no lo controla.** Si se detiene con TC alto y se vuelve a configurar con un MR0 menor, TC pasa de largo y el primer match llega recién al dar la vuelta (2^32 µs, ~71 min). `CTimer0_SetPeriodo` sí lo corrige; `Config` o `Stop` deberían poner TC en 0. Además, mientras nadie llame a `CTimer0_Config`, `CTIMER0->MCR` queda en `0` (no genera interrupciones ni resetea `TC` al llegar a `MR0`). (Visto al armar `pruebas/PruebaMotores`.)
 - **El constructor de `Gpio` no fija el nivel inicial de una salida**: el último parámetro es la *actividad* (qué nivel es "activo"), no el valor inicial, y el pin queda en 0 (valor de reset de GPIO). Así, ENABLE_SHIELD (P0.18, activo en bajo) habilita los DRV8825 apenas se construye el objeto, y el LED RGB de la BRK (activo en bajo) arranca encendido en blanco. Agregar un nivel inicial al constructor, o llamar a `ClrPin()` en la inicialización de cada salida. (Visto al armar `pruebas/PruebaMotores`.)
 - **`AddPerifericoTemporizado` no controla el límite**: el objeto número 51 escribe fuera de `m_perifericosTemporizados[50]`. (`drv_perifericos_temporizados_lista_llena`)
 - **`InicializarSysTick` puede desbordar** (postergado): `(FREQ_CLOCK/1000) * ms` desborda uint32 a partir de ~143 000 ms y el resultado chico pasa el control contra `MAX_TICKS`. Comparar antes de multiplicar (límite real ~559 ms a 30 MHz).
@@ -133,6 +134,11 @@ Todo el TPO usa modo flanco, así que los defectos de modo nivel no afectan hoy.
 - **Probar con el sensor real.** La lógica se probó en la PC con el sensor simulado (tests `nivel_*`).
 - **Solo el `hcsr04` puede leer `SysTick->CTRL`**: leerlo borra `COUNTFLAG`, que `Timestamp()` usa para detectar un tick pendiente.
 - **`Timestamp()` asume que el SysTick no interrumpe la ISR del PINT** (misma prioridad, la de fábrica). Si se cambian prioridades, revisar.
+- **Diseño actual de `ECHO` (`P0.22`) con `Gpio` + `IntExt` + `s_instancia`**: no hay conflicto de hardware (actúan sobre bloques distintos y `m_echoPin` desactiva el pull-up interno sobre el divisor `1k/2.2k`), pero `s_instancia` limita a un solo `hcsr04`. Para quitar `s_instancia`, se puede agregar un método `virtual` en `IntExt` (patrón `PerifericoTemporizado`) o un callback con `void *ctx`, cuidando habilitar el `NVIC` recién al final del constructor.
+- **Jitter por otras ISRs de igual prioridad**: si `ECHO` cambia mientras corre `SysTick_Handler` (`Lcd`, etc.), `CTIMER0` o `UART`, `PININT1` espera y suma latencia al timestamp ($8{,}7\text{ }\mu\text{s} \approx 1\,\%$).
+- **Ventana no atómica en `SinRespuesta()`**: leer y limpiar `m_sinRespuesta` en el lazo sin sección crítica puede perder un evento si `SysTick_Handler` coincide justo en el medio.
+- **Ruido en subida de `ECHO` y tensión del divisor**: un rebote en el flanco ascendente cierra `m_armado` y descarta el disparo; con `5 V` el divisor `1k/2.2k` da `~3,44 V`, pero si la línea de `5 V` sube a `5,25 V` queda cerca del límite de `3,6 V` del LPC845.
+- **`ReiniciarMedidorNivel()`** no descarta una lectura o `SinRespuesta()` ya pendiente en `ultrasonido` (hoy no afecta porque `ActualizarMedidorNivel()` corre antes que `MedidorCombustible`).
 
 ### Documentación (tpomovil_cad)
 - **Tabla vieja en DESIGN_REVIEW.md (líneas ~198-199)**: muestra PINT_FALLA en P0.4 y las marchas en P0.1/P0.0; contradice la tabla nueva y el netlist.
@@ -150,3 +156,4 @@ Todo el TPO usa modo flanco, así que los defectos de modo nivel no afectan hoy.
 - `src/archive/` borrada: duplicaba `main`, `PerifericoTemporizado` y `Timer` en el build.
 - Pines de `IntExt` según el esquemático: PINT_FALLA P0.0, ECHO P0.22.
 - Link a `LedCilindros` en la spec: apuntaba a `src/Modulos/LedCilindros/`; ahora a `src/aplicacion/LedCilindros/`.
+- `hcsr04`: renombrado `m_cuentaTrigger` a `m_ticks` para mantener consistencia con `Lcd` (revisadas las 5 clases de `PerifericoTemporizado`: `Lcd` y `hcsr04` usan `m_ticks`; `Timer` conserva `m_TmrRun` y `DigitalInputs` `m_CountBounce` por convención propia de sus drivers).
